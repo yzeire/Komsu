@@ -98,12 +98,7 @@ Proje tamamlandığında kullanıcıların ihtiyaç duydukları eşyalara yakın
 
 ---
 
-# C. YOL HARİTASI VE GELİŞTİRME ORTAMI
-
-## Token Dostu Modüler Yol Haritası
-- **Ana İndeks:** [ROADMAP.md](./ROADMAP.md)
-- **Ayrı Faz Dosyaları:** [faz-1.md](./faz-1.md) – [faz-12.md](./faz-12.md)
-- **AI Mühendislik Kuralları:** `.cursor/rules/` (Güvenlik, Performans ve Hız, UX, Front-End Tasarım Kalitesi, GitHub İş Akışı)
+# C. GELİŞTİRME ORTAMI VE KURULUM
 
 ## Hızlı Başlangıç
 

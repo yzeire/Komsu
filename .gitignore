@@ -24,8 +24,11 @@ Thumbs.db
 *.swp
 *.tsbuildinfo
 
-# Archives
+# Archives & Local Roadmap Docs
 *.zip
+*.docx
+ROADMAP.md
+faz-*.md
 
 # Testing
 coverage/
