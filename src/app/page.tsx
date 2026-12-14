@@ -1,4 +1,12 @@
 import { HandHeart, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  BORROW_REQUEST_STATUS_BADGES,
+  ITEM_SHARING_TYPE_BADGES,
+  ITEM_STATUS_BADGES,
+  NEED_URGENCY_BADGES,
+  VERIFICATION_LEVEL_BADGES,
+} from "@/lib/constants/status-badges";
 
 const pillars = [
   {
@@ -21,6 +29,15 @@ const pillars = [
   },
 ] as const;
 
+const sampleBadges = [
+  ITEM_STATUS_BADGES.AVAILABLE,
+  ITEM_SHARING_TYPE_BADGES.BORROW,
+  VERIFICATION_LEVEL_BADGES.NEIGHBORHOOD_VERIFIED,
+  BORROW_REQUEST_STATUS_BADGES.PENDING,
+  BORROW_REQUEST_STATUS_BADGES.RETURNED,
+  NEED_URGENCY_BADGES.HIGH,
+] as const;
+
 export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col">
@@ -36,7 +53,7 @@ export default function HomePage() {
             <span className="text-lg font-bold tracking-tight">KOMŞU</span>
           </div>
           <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            Faz 1 • Altyapı Hazır
+            Faz 2 • Veritabanı &amp; Güvenlik Hazır
           </span>
         </div>
       </header>
@@ -59,6 +76,15 @@ export default function HomePage() {
             yakın çevrendeki ihtiyaç sahipleriyle güvenle buluşturur; gereksiz
             tüketimi azaltır ve mahalle kültürünü dijitale taşır.
           </p>
+
+          <div
+            aria-label="Mahalle paylaşım durum rozetleri"
+            className="flex flex-wrap items-center gap-2 pt-2"
+          >
+            {sampleBadges.map((badge) => (
+              <StatusBadge key={badge.label} meta={badge} />
+            ))}
+          </div>
         </section>
 
         <section

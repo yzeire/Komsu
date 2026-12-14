@@ -10,6 +10,27 @@
   --primary-foreground: #ffffff;
   --accent: #d97706;
   --muted-foreground: #526056;
+
+  /* Veritabanı durum/enum rozetleri için WCAG 2.1 AA (>= 7:1 kontrast) durum token'ları */
+  --status-success-bg: #e8f5ee;
+  --status-success-fg: #164a32;
+  --status-success-border: #b7dfc8;
+
+  --status-warning-bg: #fef3db;
+  --status-warning-fg: #78350f;
+  --status-warning-border: #f6d28b;
+
+  --status-info-bg: #e8f1fb;
+  --status-info-fg: #1e3a5f;
+  --status-info-border: #bdd5f2;
+
+  --status-danger-bg: #fdecec;
+  --status-danger-fg: #7f1d1d;
+  --status-danger-border: #f5bcbc;
+
+  --status-neutral-bg: #f2ece1;
+  --status-neutral-fg: #3a473e;
+  --status-neutral-border: #d8ceba;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -23,6 +44,26 @@
     --primary-foreground: #0d1711;
     --accent: #f59e0b;
     --muted-foreground: #a5b4a9;
+
+    --status-success-bg: #142e22;
+    --status-success-fg: #95e0b8;
+    --status-success-border: #25543e;
+
+    --status-warning-bg: #332209;
+    --status-warning-fg: #fcd38d;
+    --status-warning-border: #634212;
+
+    --status-info-bg: #15263b;
+    --status-info-fg: #9ec8f8;
+    --status-info-border: #284970;
+
+    --status-danger-bg: #361518;
+    --status-danger-fg: #fca5a5;
+    --status-danger-border: #66272c;
+
+    --status-neutral-bg: #242f28;
+    --status-neutral-fg: #d0dcd3;
+    --status-neutral-border: #3a4b40;
   }
 }
 
@@ -36,6 +77,27 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
+
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-success-fg: var(--status-success-fg);
+  --color-status-success-border: var(--status-success-border);
+
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-warning-fg: var(--status-warning-fg);
+  --color-status-warning-border: var(--status-warning-border);
+
+  --color-status-info-bg: var(--status-info-bg);
+  --color-status-info-fg: var(--status-info-fg);
+  --color-status-info-border: var(--status-info-border);
+
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-border: var(--status-danger-border);
+
+  --color-status-neutral-bg: var(--status-neutral-bg);
+  --color-status-neutral-fg: var(--status-neutral-fg);
+  --color-status-neutral-border: var(--status-neutral-border);
+
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

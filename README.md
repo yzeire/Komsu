@@ -108,7 +108,14 @@ npm install
 npm run dev
 ```
 
+## Veritabanı ve Migration Komutları (Supabase PostgreSQL 16 + PostGIS 3.4 + pgvector)
+- `npm run db:generate` — Prisma `6.2.x` istemcisini üretir
+- `npm run db:validate` — `prisma/schema.prisma` şema doğrulamasını çalıştırır
+- `npm run db:migrate:deploy` — Supabase `DIRECT_URL` bağlantısı üzerinden migration'ları ve RLS politikalarını uygular
+- `supabase/sql/verify_indexes_explain.sql` — PostGIS `GIST` ve `pgvector` `HNSW` indekslerini `EXPLAIN ANALYZE` ile doğrular
+
 ## Kalite Kapısı Komutları
+- `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü
 - `npm run typecheck` — TypeScript (`strict: true`) tip kontrolü
 - `npm run build` — Production derleme testi
