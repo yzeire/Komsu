@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf7f2;
+  --foreground: #1c241e;
+  --surface: #ffffff;
+  --surface-muted: #f2ece1;
+  --border: #e2d9c8;
+  --primary: #2d6a4f;
+  --primary-foreground: #ffffff;
+  --accent: #d97706;
+  --muted-foreground: #526056;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121814;
+    --foreground: #f3f5f1;
+    --surface: #1b231e;
+    --surface-muted: #242f28;
+    --border: #2f3d34;
+    --primary: #52b788;
+    --primary-foreground: #0d1711;
+    --accent: #f59e0b;
+    --muted-foreground: #a5b4a9;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

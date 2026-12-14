@@ -1,0 +1,10 @@
+node -e '
+const fs = require("fs");
+const msg = fs.readFileSync(process.argv[1], "utf8").split(/\r?\n/)[0].trim();
+const re = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?: .+/;
+if (!re.test(msg)) {
+  console.error("HATA: Commit mesaji Conventional Commits standardina uymalidir.");
+  console.error("Ornek: feat(faz-1): setup nextjs and tailwind");
+  process.exit(1);
+}
+' "$1"
