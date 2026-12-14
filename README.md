@@ -1,3 +1,4 @@
+# KOMŞU
 
 # B. PROJE TANITIMI VE ÇÖZÜM YAKLAŞIMI
 
@@ -36,15 +37,15 @@ Platformun çalışma mantığı şu şekildedir:
 8. Eşya sahibi talebi kabul veya reddeder.
 9. Kabul edilen taleplerin teslim ve iade tarihleri platform üzerinden takip edilir.
 
-### Kullanılacak Teknolojiler
+### Kullanılacak Teknolojiler ve Sabitlenmiş Sürümler
 
-- **Python:** Backend ve yapay zekâ işlemleri.
-- **FastAPI:** Uygulama sunucusu ve API geliştirme.
-- **React:** Web kullanıcı arayüzü.
-- **TypeScript:** Daha düzenli ve güvenilir arayüz geliştirme.
-- **PostgreSQL:** Kullanıcı, ilan ve ödünç alma bilgilerinin saklanması.
-- **Yapay Zekâ ve Görüntü İşleme:** Fotoğraftan eşya tanıma ve kategori önerme.
-- **Metin Benzerliği:** Kullanıcı ihtiyaçları ile eşya ilanlarını eşleştirme.
+Ayrıntılı sürüm tablosu [ROADMAP.md](./ROADMAP.md) içinde yer almaktadır:
+- **Next.js `15.1.x` (App Router) & React `19.0.x`:** SSR/ISR, Server Components ve API/Server Actions altyapısı.
+- **TypeScript `5.7.x` (`strict: true`):** Uçtan uca tip güvenli geliştirme.
+- **Tailwind CSS `4.0.x` & shadcn/ui + Lucide React `0.469.x`:** Erişilebilir ve modern kullanıcı arayüzü.
+- **Supabase (PostgreSQL `16` + PostGIS `3.4` + `pgvector`) & Prisma `6.2.x`:** Konum bazlı sorgular, vektör arama, kimlik doğrulama ve gerçek zamanlı mesajlaşma.
+- **Google Gemini API (`@google/genai` `0.3.x`):** Fotoğraftan eşya tanıma, kategori önerme ve semantik ihtiyaç eşleştirme.
+- **Zod `3.24.x` & Upstash Ratelimit `2.0.x`:** Sunucu taraflı doğrulama ve API güvenliği.
 
 ### Sistem Mimarisi
 
@@ -94,3 +95,26 @@ KOMŞU projesinin hayata geçirilmesiyle aşağıdaki kazanımların elde edilme
 KOMŞU, yalnızca bir eşya paylaşım uygulaması değil, aynı zamanda toplumsal dayanışmayı ve kaynakların verimli kullanılmasını destekleyen bir teknoloji projesidir. Yapay zekâ destekli fotoğraf tanıma ve akıllı eşleştirme özellikleri sayesinde kullanıcıların eşya paylaşım sürecini kolaylaştırmayı hedeflemektedir.
 
 Proje tamamlandığında kullanıcıların ihtiyaç duydukları eşyalara yakın çevrelerinden ulaşabildiği, kullanılmayan eşyaların yeniden değerlendirildiği ve paylaşım kültürünün dijital ortamda desteklendiği işlevsel bir platform ortaya çıkarılması amaçlanmaktadır.
+
+---
+
+# C. YOL HARİTASI VE GELİŞTİRME ORTAMI
+
+## Token Dostu Modüler Yol Haritası
+- **Ana İndeks:** [ROADMAP.md](./ROADMAP.md)
+- **Ayrı Faz Dosyaları:** [faz-1.md](./faz-1.md) – [faz-12.md](./faz-12.md)
+- **AI Mühendislik Kuralları:** `.cursor/rules/` (Güvenlik, Performans ve Hız, UX, Front-End Tasarım Kalitesi, GitHub İş Akışı)
+
+## Hızlı Başlangıç
+
+```bash
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+## Kalite Kapısı Komutları
+- `npm run lint` — ESLint (`9.x`) kontrolü
+- `npm run typecheck` — TypeScript (`strict: true`) tip kontrolü
+- `npm run build` — Production derleme testi
+- `npm run format:check` — Prettier biçim kontrolü

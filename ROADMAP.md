@@ -45,7 +45,7 @@ Tüm faz dosyaları (`faz-1.md` – `faz-12.md`) ve `.cursor/rules/` kural seti 
 
 ## 4. Faz İndeksi (Genel İlerleme Takibi)
 
-- [ ] **Faz 1:** [Proje Kurulumu, GitHub Altyapısı ve Geliştirme Ortamı](./faz-1.md)
+- [x] **Faz 1:** [Proje Kurulumu, GitHub Altyapısı ve Geliştirme Ortamı](./faz-1.md)
 - [ ] **Faz 2:** [Veritabanı Mimarisi, PostGIS & pgvector ve Güvenlik Temelleri](./faz-2.md)
 - [ ] **Faz 3:** [Kimlik Doğrulama, Profil ve Komşuluk Güven Sistemi](./faz-3.md)
 - [ ] **Faz 4:** [Tasarım Sistemi (Design System) ve Çekirdek UI/UX Bileşenleri](./faz-4.md)
