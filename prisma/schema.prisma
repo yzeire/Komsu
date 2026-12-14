@@ -1,0 +1,317 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [postgis, vector]
+}
+
+enum VerificationLevel {
+  UNVERIFIED
+  EMAIL_VERIFIED
+  PHONE_VERIFIED
+  NEIGHBORHOOD_VERIFIED
+
+  @@map("verification_level")
+}
+
+enum ItemCategory {
+  TOOLS
+  ELECTRONICS
+  KITCHEN
+  BOOKS
+  SPORTS
+  CAMPING
+  BABY_KIDS
+  CLEANING
+  GARDEN
+  OTHER
+
+  @@map("item_category")
+}
+
+enum ItemCondition {
+  LIKE_NEW
+  GOOD
+  FAIR
+
+  @@map("item_condition")
+}
+
+enum ItemSharingType {
+  BORROW
+  GIFT
+  BOTH
+
+  @@map("item_sharing_type")
+}
+
+enum ItemStatus {
+  AVAILABLE
+  RESERVED
+  BORROWED
+  PAUSED
+  ARCHIVED
+
+  @@map("item_status")
+}
+
+enum BorrowRequestStatus {
+  PENDING
+  APPROVED
+  HANDED_OVER
+  RETURNED
+  REJECTED
+  CANCELLED
+  OVERDUE
+
+  @@map("borrow_request_status")
+}
+
+enum NeedUrgency {
+  LOW
+  MEDIUM
+  HIGH
+
+  @@map("need_urgency")
+}
+
+enum NeedRequestStatus {
+  OPEN
+  MATCHED
+  FULFILLED
+  CLOSED
+
+  @@map("need_request_status")
+}
+
+enum ReportReason {
+  INAPPROPRIATE_CONTENT
+  FAKE_LISTING
+  NO_SHOW
+  DAMAGED_ITEM
+  HARASSMENT
+  PRIVACY_VIOLATION
+  SPAM
+  OTHER
+
+  @@map("report_reason")
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+
+  @@map("report_status")
+}
+
+model User {
+  id                   String                                @id @default(uuid()) @db.Uuid
+  email                String                                @unique @db.VarChar(255)
+  fullName             String                                @map("full_name") @db.VarChar(120)
+  displayName          String                                @map("display_name") @db.VarChar(60)
+  avatarUrl            String?                               @map("avatar_url") @db.VarChar(1024)
+  bio                  String?                               @db.VarChar(500)
+  phoneHash            String?                               @map("phone_hash") @db.VarChar(128)
+  verificationLevel    VerificationLevel                     @default(UNVERIFIED) @map("verification_level")
+  trustScore           Float                                 @default(5.0) @map("trust_score")
+  completedSharesCount Int                                   @default(0) @map("completed_shares_count")
+  neighborhoodName     String?                               @map("neighborhood_name") @db.VarChar(120)
+  districtName         String?                               @map("district_name") @db.VarChar(120)
+  cityName             String?                               @map("city_name") @db.VarChar(80)
+  approxLat            Float?                                @map("approx_lat")
+  approxLng            Float?                                @map("approx_lng")
+  approxRadiusMeters   Int                                   @default(500) @map("approx_radius_meters")
+  approxLocation       Unsupported("geography(Point, 4326)")? @map("approx_location")
+  isActive             Boolean                               @default(true) @map("is_active")
+  createdAt            DateTime                              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  items                  Item[]
+  borrowRequestsSent     BorrowRequest[] @relation("BorrowerRequests")
+  borrowRequestsReceived BorrowRequest[] @relation("LenderRequests")
+  messagesSent           Message[]       @relation("SenderMessages")
+  reviewsWritten         Review[]        @relation("AuthorReviews")
+  reviewsReceived        Review[]        @relation("TargetUserReviews")
+  needRequests           NeedRequest[]
+  reportsFiled           Report[]        @relation("ReporterReports")
+  reportsReceived        Report[]        @relation("ReportedUserReports")
+
+  @@index([cityName, districtName, neighborhoodName], map: "idx_users_neighborhood")
+  @@map("users")
+}
+
+model Item {
+  id                 String                                @id @default(uuid()) @db.Uuid
+  ownerId            String                                @map("owner_id") @db.Uuid
+  title              String                                @db.VarChar(140)
+  description        String                                @db.Text
+  category           ItemCategory
+  condition          ItemCondition                         @default(GOOD)
+  sharingType        ItemSharingType                       @default(BORROW) @map("sharing_type")
+  status             ItemStatus                            @default(AVAILABLE)
+  maxBorrowDays      Int                                   @default(7) @map("max_borrow_days")
+  depositNote        String?                               @map("deposit_note") @db.VarChar(280)
+  aiGeneratedTags    String[]                              @default([]) @map("ai_generated_tags")
+  aiConfidence       Float?                                @map("ai_confidence")
+  neighborhoodName   String?                               @map("neighborhood_name") @db.VarChar(120)
+  approxLat          Float                                 @map("approx_lat")
+  approxLng          Float                                 @map("approx_lng")
+  approxRadiusMeters Int                                   @default(500) @map("approx_radius_meters")
+  approxLocation     Unsupported("geography(Point, 4326)")? @map("approx_location")
+  embedding          Unsupported("vector(768)")?
+  createdAt          DateTime                              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  owner          User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  images         ItemImage[]
+  borrowRequests BorrowRequest[]
+  reports        Report[]
+
+  @@index([status, category, createdAt(sort: Desc), id(sort: Desc)], map: "idx_items_discovery_cursor")
+  @@index([ownerId, createdAt(sort: Desc)], map: "idx_items_owner")
+  @@map("items")
+}
+
+model ItemImage {
+  id          String   @id @default(uuid()) @db.Uuid
+  itemId      String   @map("item_id") @db.Uuid
+  storagePath String   @map("storage_path") @db.VarChar(512)
+  publicUrl   String   @map("public_url") @db.VarChar(1024)
+  altText     String   @map("alt_text") @db.VarChar(200)
+  mimeType    String   @default("image/webp") @map("mime_type") @db.VarChar(50)
+  sizeBytes   Int      @map("size_bytes")
+  width       Int?
+  height      Int?
+  sortOrder   Int      @default(0) @map("sort_order")
+  isPrimary   Boolean  @default(false) @map("is_primary")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, sortOrder], map: "idx_item_images_item_order")
+  @@map("item_images")
+}
+
+model BorrowRequest {
+  id               String              @id @default(uuid()) @db.Uuid
+  itemId           String              @map("item_id") @db.Uuid
+  borrowerId       String              @map("borrower_id") @db.Uuid
+  lenderId         String              @map("lender_id") @db.Uuid
+  status           BorrowRequestStatus @default(PENDING)
+  startDate        DateTime            @map("start_date") @db.Timestamptz(6)
+  endDate          DateTime            @map("end_date") @db.Timestamptz(6)
+  requestNote      String?             @map("request_note") @db.VarChar(500)
+  responseNote     String?             @map("response_note") @db.VarChar(500)
+  handoverCodeHash String?             @map("handover_code_hash") @db.VarChar(128)
+  handedOverAt     DateTime?           @map("handed_over_at") @db.Timestamptz(6)
+  returnedAt       DateTime?           @map("returned_at") @db.Timestamptz(6)
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  item     Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  borrower User      @relation("BorrowerRequests", fields: [borrowerId], references: [id], onDelete: Cascade)
+  lender   User      @relation("LenderRequests", fields: [lenderId], references: [id], onDelete: Cascade)
+  messages Message[]
+  reviews  Review[]
+  reports  Report[]
+
+  @@index([itemId, status, startDate, endDate], map: "idx_borrow_requests_item_calendar")
+  @@index([borrowerId, status, createdAt(sort: Desc)], map: "idx_borrow_requests_borrower")
+  @@index([lenderId, status, createdAt(sort: Desc)], map: "idx_borrow_requests_lender")
+  @@map("borrow_requests")
+}
+
+model Message {
+  id              String    @id @default(uuid()) @db.Uuid
+  borrowRequestId String    @map("borrow_request_id") @db.Uuid
+  senderId        String    @map("sender_id") @db.Uuid
+  content         String    @db.VarChar(2000)
+  isSystemMessage Boolean   @default(false) @map("is_system_message")
+  readAt          DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  borrowRequest BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  sender        User          @relation("SenderMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([borrowRequestId, createdAt(sort: Desc), id(sort: Desc)], map: "idx_messages_thread_cursor")
+  @@index([senderId], map: "idx_messages_sender")
+  @@map("messages")
+}
+
+model Review {
+  id              String   @id @default(uuid()) @db.Uuid
+  borrowRequestId String   @map("borrow_request_id") @db.Uuid
+  authorId        String   @map("author_id") @db.Uuid
+  targetUserId    String   @map("target_user_id") @db.Uuid
+  rating          Int
+  comment         String?  @db.VarChar(1000)
+  isOnTime        Boolean  @default(true) @map("is_on_time")
+  isItemClean     Boolean  @default(true) @map("is_item_clean")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  borrowRequest BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  author        User          @relation("AuthorReviews", fields: [authorId], references: [id], onDelete: Cascade)
+  targetUser    User          @relation("TargetUserReviews", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@unique([borrowRequestId, authorId], map: "uq_reviews_request_author")
+  @@index([targetUserId, createdAt(sort: Desc)], map: "idx_reviews_target_user")
+  @@map("reviews")
+}
+
+model NeedRequest {
+  id                 String                                @id @default(uuid()) @db.Uuid
+  requesterId        String                                @map("requester_id") @db.Uuid
+  title              String                                @db.VarChar(140)
+  description        String                                @db.Text
+  category           ItemCategory
+  urgency            NeedUrgency                           @default(MEDIUM)
+  status             NeedRequestStatus                     @default(OPEN)
+  neededFrom         DateTime?                             @map("needed_from") @db.Timestamptz(6)
+  neededUntil        DateTime?                             @map("needed_until") @db.Timestamptz(6)
+  neighborhoodName   String?                               @map("neighborhood_name") @db.VarChar(120)
+  approxLat          Float                                 @map("approx_lat")
+  approxLng          Float                                 @map("approx_lng")
+  approxRadiusMeters Int                                   @default(500) @map("approx_radius_meters")
+  approxLocation     Unsupported("geography(Point, 4326)")? @map("approx_location")
+  embedding          Unsupported("vector(768)")?
+  expiresAt          DateTime?                             @map("expires_at") @db.Timestamptz(6)
+  createdAt          DateTime                              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime                              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@index([status, urgency, createdAt(sort: Desc), id(sort: Desc)], map: "idx_need_requests_feed_cursor")
+  @@index([requesterId, createdAt(sort: Desc)], map: "idx_need_requests_requester")
+  @@map("need_requests")
+}
+
+model Report {
+  id              String       @id @default(uuid()) @db.Uuid
+  reporterId      String       @map("reporter_id") @db.Uuid
+  reportedUserId  String?      @map("reported_user_id") @db.Uuid
+  reportedItemId  String?      @map("reported_item_id") @db.Uuid
+  borrowRequestId String?      @map("borrow_request_id") @db.Uuid
+  reason          ReportReason
+  details         String       @db.VarChar(1500)
+  status          ReportStatus @default(OPEN)
+  resolutionNote  String?      @map("resolution_note") @db.VarChar(1000)
+  resolvedAt      DateTime?    @map("resolved_at") @db.Timestamptz(6)
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  reporter      User           @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedUser  User?          @relation("ReportedUserReports", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  reportedItem  Item?          @relation(fields: [reportedItemId], references: [id], onDelete: SetNull)
+  borrowRequest BorrowRequest? @relation(fields: [borrowRequestId], references: [id], onDelete: SetNull)
+
+  @@index([reporterId, createdAt(sort: Desc)], map: "idx_reports_reporter")
+  @@index([status, createdAt(sort: Desc)], map: "idx_reports_status")
+  @@map("reports")
+}
