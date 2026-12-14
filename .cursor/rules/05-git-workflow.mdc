@@ -1,0 +1,12 @@
+---
+description: GitHub iş akışı ve Token Dostu Yol Haritası (ROADMAP.md + faz-X.md) takip kuralları
+alwaysApply: true
+---
+
+# GitHub ve Token Dostu Yol Haritası İş Akışı
+
+1. **Token Dostu Bağlam Yönetimi:** Bağlam şişmesini önlemek için tüm faz dosyalarını aynı anda okuma. Yalnızca `ROADMAP.md` indeksini ve o an üzerinde çalışılan tek bir `faz-X.md` dosyasını bağlama al.
+2. **İlerleme İşaretleme:** İlgili `faz-X.md` içindeki tamamlanan her madde `- [x]` yapılır; faz tamamen bittiğinde `ROADMAP.md` içindeki faz satırı da `- [x]` olarak güncellenir.
+3. **Branch Stratejisi:** Doğrudan `main` dalına push yapılmaz. Her faz için `feat/faz-X-kisa-ad` veya `fix/...` dalı açılır ve PR ile birleştirilir.
+4. **Commit Standardı:** Conventional Commits formatı kullanılır (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
+5. **Kalite Kapısı:** Commit ve PR öncesinde `lint`, `typecheck` ve ilgili testlerin geçtiği doğrulanmalıdır.

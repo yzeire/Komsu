@@ -1,0 +1,13 @@
+---
+description: KOMŞU projesi için performans, hız ve Core Web Vitals kuralları
+globs: ["src/**/*"]
+alwaysApply: true
+---
+
+# Performans ve Hız Kuralları
+
+1. **Server Components Önceliği:** Veri okuma ve statik render işlemlerini varsayılan olarak React Server Components (RSC) içinde yap. `"use client"` yalnızca etkileşim (state, event handler, tarayıcı API'si) gereken en küçük yaprak bileşenlerde kullanılmalıdır.
+2. **Görsel Optimizasyonu:** Tüm eşya fotoğrafları `next/image` ile sunulmalı, yükleme öncesinde istemci/sunucu tarafında WebP formatına sıkıştırılmalı ve uygun `sizes` / `priority` nitelikleri verilmelidir.
+3. **Veritabanı ve Arama Hızı:** Konum sorgularında PostGIS `GIST` indeksi, semantik aramada `pgvector` indeksi kullanılmalıdır. Listelemelerde `SELECT *` yerine yalnızca gerekli alanlar seçilmeli ve cursor-based pagination uygulanmalıdır.
+4. **Ağ ve İstek Optimizasyonu:** Arama inputlarında minimum `300ms` debounce uygulanmalı; ağır harita veya editör bileşenleri `next/dynamic` ile lazy load edilmelidir.
+5. **Core Web Vitals Hedefleri:** LCP < 2.5s, CLS < 0.1, INP < 200ms sınırları korunmalıdır. Layout shift'e yol açacak boyutsuz görsel veya sonradan eklenen banner'lardan kaçınılmalıdır.

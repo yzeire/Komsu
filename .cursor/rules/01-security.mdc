@@ -1,0 +1,14 @@
+---
+description: KOMŞU projesi için güvenlik ve gizlilik standartları (en yüksek öncelik)
+globs: ["src/**/*", "prisma/**/*", "supabase/**/*"]
+alwaysApply: true
+---
+
+# Güvenlik ve Gizlilik Kuralları
+
+1. **Girdi Doğrulama (Zero Trust):** Tüm API Route Handler'lar ve Server Actions, gelen veriyi sunucu tarafında `Zod` şemaları ile doğrulamalıdır. İstemci doğrulamasına asla tek başına güvenme.
+2. **Yetkilendirme ve RLS:** Her veritabanı tablosunda Supabase Row-Level Security (RLS) aktif olmalıdır. Sunucu tarafında her kritik işlemde `auth.uid()` / oturum sahipliği (IDOR koruması) kontrol edilmelidir.
+3. **Konum Gizliliği:** Kullanıcıların tam ev adresi veya kesin koordinatları (`lat`, `lng`) asla herkese açık API yanıtlarında döndürülmemelidir. Harita ve listelemelerde yalnızca bulanıklaştırılmış (ör. ~500m yarıçap) mahalle konumu kullanılmalıdır.
+4. **Dosya Yükleme Güvenliği:** Yüklenen görsellerde MIME type, dosya uzantısı ve maksimum boyut sunucu tarafında kontrol edilmelidir.
+5. **Sırlar ve Çevre Değişkenleri:** API anahtarları (`GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` vb.) asla `NEXT_PUBLIC_` önekiyle istemciye sızdırılmamalı ve git'e commit edilmemelidir.
+6. **Rate Limiting & XSS:** Auth, AI çağrıları ve mesajlaşma uç noktalarında rate limit uygulanmalı; kullanıcı kaynaklı metinler güvenli şekilde render edilmelidir.

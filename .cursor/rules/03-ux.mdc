@@ -1,0 +1,13 @@
+---
+description: KOMŞU projesi için Kullanıcı Deneyimi (UX) ilkeleri
+globs: ["src/app/**/*", "src/components/**/*"]
+alwaysApply: true
+---
+
+# Kullanıcı Deneyimi (UX) Kuralları
+
+1. **Sürtünmesiz Akışlar:** Eşya ekleme akışı en fazla 3 adımda tamamlanabilmelidir. Yapay zekâ (Gemini Vision) fotoğraf yüklendiğinde başlık, kategori ve açıklamayı otomatik önererek kullanıcının yazma yükünü azaltmalıdır.
+2. **Anlamlı Geri Bildirim:** Her asenkron işlemde kullanıcıya anında görsel geri bildirim (optimistic UI, loading spinner veya skeleton) ve işlem sonunda anlaşılır Türkçe toast mesajı gösterilmelidir.
+3. **Boş ve Hata Durumları:** Arama sonucu bulunamadığında, henüz eşya eklenmediğinde veya ağ hatası oluştuğunda boş beyaz ekran yerine yönlendirici `Empty State` ve tek tıkla tekrar deneme (`Retry`) sunulmalıdır.
+4. **Erişilebilirlik (WCAG 2.1 AA):** Tüm etkileşimli öğeler klavye (`Tab`, `Enter`, `Esc`) ile kullanılabilir olmalı, ikon butonlarında `aria-label` bulunmalı ve form hataları ilgili alanla ilişkilendirilmelidir.
+5. **Mobil Öncelikli Kullanım:** Komşuların çoğu platformu telefonundan kullanacağı için dokunma hedefleri en az `44x44px` olmalı ve tek elle erişilebilen alt gezinme çubuğu (Bottom Navigation) tercih edilmelidir.

@@ -1,0 +1,13 @@
+---
+description: KOMŞU projesi için Front-End Tasarım Kalitesi kuralları
+globs: ["src/app/**/*", "src/components/**/*", "src/styles/**/*"]
+alwaysApply: true
+---
+
+# Front-End Tasarım Kalitesi Kuralları
+
+1. **Tutarlı Tasarım Sistemi:** Renkler, boşluklar (spacing), köşe yuvarlaklıkları ve gölgeler yalnızca Tailwind tema token'ları ve `shadcn/ui` bileşenleri üzerinden kullanılmalıdır. Rastgele hex kodları (`#123456`) veya tutarsız pixel değerleri yazma.
+2. **Sıcak ve Güven Veren Estetik:** KOMŞU mahalle dayanışmasını temsil eder; steril veya soğuk kurumsal şablonlar yerine sıcak, davetkâr, yüksek okunabilirliğe sahip kart tasarımları ve net görsel hiyerarşi kur.
+3. **Karanlık/Aydınlık Tema Uyumu:** Her bileşen hem Light hem Dark modda yeterli kontrast oranına (metin için >= 4.5:1) sahip olmalıdır.
+4. **Mikro-Etkileşimler ve Kalite:** Hover, active ve focus durumları özenli olmalı; sayfa geçişleri ve modal açılışlarında akıcı ancak abartısız animasyonlar (`150ms-250ms`) kullanılmalıdır.
+5. **Bileşen Modülerliği:** UI bileşenleri tek sorumluluk ilkesine göre küçük, yeniden kullanılabilir ve tip güvenli (TypeScript props) olarak yazılmalıdır.
