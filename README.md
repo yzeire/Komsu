@@ -114,6 +114,13 @@ npm run dev
 - `npm run db:migrate:deploy` — Supabase `DIRECT_URL` bağlantısı üzerinden migration'ları ve RLS politikalarını uygular
 - `supabase/sql/verify_indexes_explain.sql` — PostGIS `GIST` ve `pgvector` `HNSW` indekslerini `EXPLAIN ANALYZE` ile doğrular
 
+## Kimlik Doğrulama, Gizlilik Korumalı Profil ve KVKK Rotaları (Faz 3)
+- `/giris` & `/kayit` — Supabase Auth e-posta/şifre + Google OAuth PKCE giriş/kayıt ve KVKK açık rıza onayları
+- `/eposta-dogrulama` & `/api/auth/callback` — E-posta doğrulama ve güvenli `HttpOnly`/`Secure` oturum başlatma
+- `/onboarding` — 2 adımlı komşu profili ve ~500m bulanıklaştırılmış mahalle kurulum sihirbazı (açık adres korumalı)
+- `/profil`, `/profil/duzenle` & `/komsu/[id]` — Paylaşılan eşyalar, ödünç geçmişi ve komşu güven rozetleri ("Doğrulanmış Komşu", "Hızlı Yanıt", "Güvenilir Paylaşımcı")
+- `/kvkk`, `/profil/kvkk` & `/api/account/export` — 6698 sayılı KVKK aydınlatma metni, JSON veri dışa aktarma ve kalıcı hesap silme
+
 ## Kalite Kapısı Komutları
 - `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü

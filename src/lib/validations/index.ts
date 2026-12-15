@@ -1,4 +1,4 @@
-import { ZodError, type ZodSchema } from "zod";
+import { ZodError, type ZodTypeAny, type z } from "zod";
 
 export interface ValidationFailure {
   ok: false;
@@ -36,10 +36,10 @@ export function formatZodErrorTr(error: ZodError): ValidationFailure {
   };
 }
 
-export function validateWithZod<T>(
-  schema: ZodSchema<T>,
+export function validateWithZod<S extends ZodTypeAny>(
+  schema: S,
   input: unknown,
-): ValidationResult<T> {
+): ValidationResult<z.output<S>> {
   const parsed = schema.safeParse(input);
   if (parsed.success) {
     return { ok: true, data: parsed.data };
@@ -49,3 +49,4 @@ export function validateWithZod<T>(
 
 export * from "./enums";
 export * from "./schemas";
+export * from "./auth";
