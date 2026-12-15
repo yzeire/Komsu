@@ -1,4 +1,7 @@
 import { Clock, PackageOpen } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SafeUserText } from "@/components/ui/safe-text";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   ITEM_CATEGORY_LABELS,
@@ -18,83 +21,86 @@ export function SharedItemsSection({
   isOwnProfile = false,
 }: SharedItemsSectionProps) {
   return (
-    <section
-      aria-labelledby="shared-items-heading"
-      className="rounded-2xl border border-border bg-surface p-6 shadow-xs"
-    >
-      <div className="mb-5 flex items-center justify-between gap-2">
-        <div>
-          <h2
-            id="shared-items-heading"
-            className="text-lg font-bold tracking-tight text-foreground"
-          >
-            Paylaşılan Eşyalar ({items.length})
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Mahalle dayanışmasına açılan kullanılabilir eşyalar
-          </p>
-        </div>
-      </div>
-
-      {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface-muted/40 px-4 py-10 text-center">
-          <span
-            aria-hidden="true"
-            className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-primary shadow-2xs"
-          >
-            <PackageOpen className="h-6 w-6" />
-          </span>
-          <h3 className="text-sm font-semibold text-foreground">
-            Henüz paylaşılan eşya bulunmuyor
-          </h3>
-          <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
-            {isOwnProfile
-              ? "Evinde nadiren kullandığın matkap, merdiven veya kamp çadırını ekleyerek mahallende ilk paylaşımını başlatabilirsin."
-              : "Bu komşumuz henüz aktif bir eşya ilanı yayımlamadı."}
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {items.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col justify-between rounded-xl border border-border bg-surface-muted/30 p-4 transition-colors duration-150 hover:border-primary/40"
+    <Card as-section="true" className="p-6">
+      <section aria-labelledby="shared-items-heading">
+        <div className="mb-5 flex items-center justify-between gap-2">
+          <div>
+            <h2
+              id="shared-items-heading"
+              className="text-lg font-bold tracking-tight text-foreground"
             >
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <StatusBadge meta={ITEM_STATUS_BADGES[item.status]} />
-                  <StatusBadge
-                    meta={ITEM_SHARING_TYPE_BADGES[item.sharingType]}
-                  />
-                  <StatusBadge meta={ITEM_CONDITION_BADGES[item.condition]} />
-                </div>
-
-                <div>
-                  <span className="text-[11px] font-semibold tracking-wide text-primary uppercase">
-                    {ITEM_CATEGORY_LABELS[item.category]}
-                  </span>
-                  <h3 className="mt-0.5 text-base font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>En fazla {item.maxBorrowDays} gün ödünç</span>
-                </span>
-                {item.neighborhoodName ? (
-                  <span>{item.neighborhoodName} Mah.</span>
-                ) : null}
-              </div>
-            </article>
-          ))}
+              Paylaşılan Eşyalar ({items.length})
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Mahalle dayanışmasına açılan kullanılabilir eşyalar
+            </p>
+          </div>
         </div>
-      )}
-    </section>
+
+        {items.length === 0 ? (
+          <EmptyState
+            icon={PackageOpen}
+            title="Henüz paylaşılan eşya bulunmuyor"
+            description={
+              isOwnProfile
+                ? "Evinde nadiren kullandığın matkap, merdiven veya kamp çadırını ekleyerek mahallende ilk paylaşımını başlatabilirsin."
+                : "Bu komşumuz henüz aktif bir eşya ilanı yayımlamadı."
+            }
+          />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {items.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-xl border border-border bg-surface-muted/30 p-4 transition-colors duration-150 hover:border-primary/40"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <StatusBadge meta={ITEM_STATUS_BADGES[item.status]} />
+                    <StatusBadge
+                      meta={ITEM_SHARING_TYPE_BADGES[item.sharingType]}
+                    />
+                    <StatusBadge meta={ITEM_CONDITION_BADGES[item.condition]} />
+                  </div>
+
+                  <div>
+                    <span className="text-[11px] font-semibold tracking-wider text-primary uppercase">
+                      {ITEM_CATEGORY_LABELS[item.category]}
+                    </span>
+                    <h3 className="mt-0.5 text-base font-semibold text-foreground">
+                      <SafeUserText
+                        text={item.title}
+                        allowNewlines={false}
+                        maxLength={140}
+                      />
+                    </h3>
+                    <SafeUserText
+                      as="p"
+                      text={item.description}
+                      maxLength={240}
+                      className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>En fazla {item.maxBorrowDays} gün ödünç</span>
+                  </span>
+                  {item.neighborhoodName ? (
+                    <SafeUserText
+                      text={`${item.neighborhoodName} Mah.`}
+                      allowNewlines={false}
+                      maxLength={80}
+                    />
+                  ) : null}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </Card>
   );
 }

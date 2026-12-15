@@ -10,6 +10,7 @@ import {
   Star,
 } from "lucide-react";
 import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
+import { SafeUserText } from "@/components/ui/safe-text";
 import type { PublicNeighborProfile } from "@/lib/trust/trust-badges";
 
 interface NeighborProfileCardProps {
@@ -61,7 +62,11 @@ export function NeighborProfileCard({
                 id="neighbor-profile-heading"
                 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
               >
-                {profile.displayName}
+                <SafeUserText
+                  text={profile.displayName}
+                  allowNewlines={false}
+                  maxLength={60}
+                />
               </h1>
               {isOwnProfile && privateEmail ? (
                 <span className="rounded-lg border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
@@ -126,9 +131,12 @@ export function NeighborProfileCard({
       </div>
 
       {profile.bio ? (
-        <p className="mt-5 max-w-3xl rounded-xl border border-border/70 bg-surface-muted/50 p-4 text-sm leading-relaxed text-foreground">
-          {profile.bio}
-        </p>
+        <SafeUserText
+          as="p"
+          text={profile.bio}
+          maxLength={500}
+          className="mt-5 max-w-3xl rounded-xl border border-border/70 bg-surface-muted/50 p-4 text-sm leading-relaxed text-foreground"
+        />
       ) : null}
 
       {/* Güven Metrikleri Özeti */}
