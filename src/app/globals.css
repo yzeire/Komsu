@@ -1,15 +1,29 @@
 @import "tailwindcss";
 
 :root {
+  /* KOMŞU Sıcak Toprak / Keten Krem & Mahalle Orman Yeşili Paleti (WCAG 2.1 AA >= 4.5:1) */
   --background: #faf7f2;
   --foreground: #1c241e;
   --surface: #ffffff;
+  --surface-elevated: #fffdf9;
   --surface-muted: #f2ece1;
-  --border: #e2d9c8;
+  --border: #dfd5c3;
+  --ring: #2d6a4f;
+
   --primary: #2d6a4f;
+  --primary-hover: #23553f;
   --primary-foreground: #ffffff;
-  --accent: #d97706;
-  --muted-foreground: #526056;
+
+  --secondary: #eae0cf;
+  --secondary-foreground: #2a2118;
+
+  --accent: #9a4a06;
+  --accent-foreground: #ffffff;
+
+  --muted-foreground: #46544a;
+
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
 
   /* Veritabanı durum/enum rozetleri için WCAG 2.1 AA (>= 7:1 kontrast) durum token'ları */
   --status-success-bg: #e8f5ee;
@@ -31,19 +45,41 @@
   --status-neutral-bg: #f2ece1;
   --status-neutral-fg: #3a473e;
   --status-neutral-border: #d8ceba;
+
+  /* Köşe Yuvarlaklığı ve Mikro-Etkileşim Süre Token'ları (150ms - 250ms) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-smooth: 250ms;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #121814;
     --foreground: #f3f5f1;
     --surface: #1b231e;
+    --surface-elevated: #212b25;
     --surface-muted: #242f28;
-    --border: #2f3d34;
+    --border: #324238;
+    --ring: #52b788;
+
     --primary: #52b788;
-    --primary-foreground: #0d1711;
+    --primary-hover: #74c69d;
+    --primary-foreground: #0b1911;
+
+    --secondary: #2a362e;
+    --secondary-foreground: #eef3ef;
+
     --accent: #f59e0b;
-    --muted-foreground: #a5b4a9;
+    --accent-foreground: #1c1102;
+
+    --muted-foreground: #b2c2b6;
+
+    --destructive: #f87171;
+    --destructive-foreground: #1f0707;
 
     --status-success-bg: #142e22;
     --status-success-fg: #95e0b8;
@@ -67,16 +103,75 @@
   }
 }
 
+:root[data-theme="dark"],
+.dark {
+  --background: #121814;
+  --foreground: #f3f5f1;
+  --surface: #1b231e;
+  --surface-elevated: #212b25;
+  --surface-muted: #242f28;
+  --border: #324238;
+  --ring: #52b788;
+
+  --primary: #52b788;
+  --primary-hover: #74c69d;
+  --primary-foreground: #0b1911;
+
+  --secondary: #2a362e;
+  --secondary-foreground: #eef3ef;
+
+  --accent: #f59e0b;
+  --accent-foreground: #1c1102;
+
+  --muted-foreground: #b2c2b6;
+
+  --destructive: #f87171;
+  --destructive-foreground: #1f0707;
+
+  --status-success-bg: #142e22;
+  --status-success-fg: #95e0b8;
+  --status-success-border: #25543e;
+
+  --status-warning-bg: #332209;
+  --status-warning-fg: #fcd38d;
+  --status-warning-border: #634212;
+
+  --status-info-bg: #15263b;
+  --status-info-fg: #9ec8f8;
+  --status-info-border: #284970;
+
+  --status-danger-bg: #361518;
+  --status-danger-fg: #fca5a5;
+  --status-danger-border: #66272c;
+
+  --status-neutral-bg: #242f28;
+  --status-neutral-fg: #d0dcd3;
+  --status-neutral-border: #3a4b40;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-surface-muted: var(--surface-muted);
   --color-border: var(--border);
+  --color-ring: var(--ring);
+
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
   --color-muted-foreground: var(--muted-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
 
   --color-status-success-bg: var(--status-success-bg);
   --color-status-success-fg: var(--status-success-fg);
@@ -107,4 +202,22 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* WCAG 2.1 AA Klavye Erişilebilirliği: Net ve Tutarlı Odak Halkası */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Hareket Hassasiyeti Olan Kullanıcılar İçin Erişilebilirlik Desteği */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

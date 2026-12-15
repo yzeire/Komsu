@@ -1,68 +1,101 @@
 import Link from "next/link";
-import { HandHeart, LogOut, ShieldCheck, UserCircle2 } from "lucide-react";
+import {
+  HandHeart,
+  Layers,
+  LogOut,
+  ShieldCheck,
+  UserCircle2,
+} from "lucide-react";
 import { signOutAction } from "@/app/actions/auth-actions";
+import { MobileMenuSheet } from "@/components/layout/mobile-menu-sheet";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { SafeUserText } from "@/components/ui/safe-text";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 
 export async function SiteHeader() {
   const sessionUser = await getCurrentSessionUser();
+  const profileHref = sessionUser
+    ? sessionUser.onboardingCompleted
+      ? "/profil"
+      : "/onboarding"
+    : "/giris";
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-1 transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
-          >
-            <HandHeart className="h-5 w-5" />
-          </span>
-          <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
-              KOMŞU
-            </span>
-            <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
-              Mahalle Dayanışma Ağı
-            </span>
-          </div>
-        </Link>
-
-        <nav
-          aria-label="Ana gezinme"
-          className="flex items-center gap-2 sm:gap-3"
-        >
+        <div className="flex items-center gap-5">
           <Link
-            href="/kvkk"
-            className="hidden min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:inline-flex"
+            href="/"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-1 transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-            KVKK &amp; Gizlilik
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs"
+            >
+              <HandHeart className="h-5 w-5" />
+            </span>
+            <div className="flex flex-col">
+              <span className="text-base font-bold tracking-tight text-foreground sm:text-lg">
+                KOMŞU
+              </span>
+              <span className="hidden text-[11px] font-medium text-muted-foreground sm:inline">
+                Mahalle Dayanışma Ağı
+              </span>
+            </div>
           </Link>
+
+          {/* Masaüstü Üst Menü Bağlantıları */}
+          <nav
+            aria-label="Masaüstü birincil gezinme"
+            className="hidden items-center gap-1 md:flex"
+          >
+            <Link
+              href="/tasarim-sistemi"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"
+            >
+              <Layers className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Tasarım Sistemi</span>
+            </Link>
+
+            <Link
+              href="/kvkk"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"
+            >
+              <ShieldCheck
+                className="h-4 w-4 text-primary"
+                aria-hidden="true"
+              />
+              <span>KVKK &amp; Gizlilik</span>
+            </Link>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
 
           {sessionUser ? (
             <div className="flex items-center gap-2">
               <Link
-                href={
-                  sessionUser.onboardingCompleted ? "/profil" : "/onboarding"
-                }
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                href={profileHref}
+                className="hidden min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 md:inline-flex"
               >
                 <UserCircle2
                   className="h-4 w-4 text-primary"
                   aria-hidden="true"
                 />
-                <span className="max-w-32 truncate">
-                  {sessionUser.displayName}
-                </span>
+                <SafeUserText
+                  text={sessionUser.displayName}
+                  allowNewlines={false}
+                  maxLength={32}
+                  className="max-w-32 truncate"
+                />
               </Link>
 
               <form action={signOutAction}>
                 <button
                   type="submit"
                   aria-label="Oturumu kapat"
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:border-status-danger-border hover:bg-status-danger-bg hover:text-status-danger-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:border-status-danger-border hover:bg-status-danger-bg hover:text-status-danger-fg"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   <span className="hidden sm:inline">Çıkış</span>
@@ -70,22 +103,28 @@ export async function SiteHeader() {
               </form>
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 md:flex">
               <Link
                 href="/giris"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-surface-muted"
               >
                 Giriş Yap
               </Link>
               <Link
                 href="/kayit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors duration-150 hover:bg-primary-hover"
               >
                 Mahallene Katıl
               </Link>
             </div>
           )}
-        </nav>
+
+          <MobileMenuSheet
+            isAuthenticated={Boolean(sessionUser)}
+            displayName={sessionUser?.displayName}
+            profileHref={profileHref}
+          />
+        </div>
       </div>
     </header>
   );

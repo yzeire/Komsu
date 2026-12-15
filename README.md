@@ -121,6 +121,11 @@ npm run dev
 - `/profil`, `/profil/duzenle` & `/komsu/[id]` — Paylaşılan eşyalar, ödünç geçmişi ve komşu güven rozetleri ("Doğrulanmış Komşu", "Hızlı Yanıt", "Güvenilir Paylaşımcı")
 - `/kvkk`, `/profil/kvkk` & `/api/account/export` — 6698 sayılı KVKK aydınlatma metni, JSON veri dışa aktarma ve kalıcı hesap silme
 
+## Tasarım Sistemi ve Çekirdek UI/UX Katmanı (Faz 4)
+- `/tasarim-sistemi` — KOMŞU marka renk token'ları (Light/Dark WCAG 2.1 AA >= 4.5:1), tipografi ölçeği ve etkileşimli bileşen vitrini
+- `src/components/ui/` — Özelleştirilmiş `Button`, `Card`, `Input`, `Textarea`, `Badge`, `Dialog`, `Sheet`, `Toast`, `Skeleton`, `EmptyState`, `ErrorBoundary` ve `SafeUserText` bileşenleri
+- `src/components/layout/` — Masaüstü üst menü, mobil `Sheet` çekmece ve tek elle erişilebilen mobil `BottomNavigationBar` (`>= 44x44px` dokunma hedefleri)
+
 ## Kalite Kapısı Komutları
 - `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü
