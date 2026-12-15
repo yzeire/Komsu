@@ -1,12 +1,16 @@
-import { HandHeart, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { SiteHeader } from "@/components/layout/site-header";
+import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { getCurrentSessionUser } from "@/lib/auth/session";
 import {
   BORROW_REQUEST_STATUS_BADGES,
   ITEM_SHARING_TYPE_BADGES,
   ITEM_STATUS_BADGES,
   NEED_URGENCY_BADGES,
-  VERIFICATION_LEVEL_BADGES,
 } from "@/lib/constants/status-badges";
+import { computeNeighborTrustBadges } from "@/lib/trust/trust-badges";
 
 const pillars = [
   {
@@ -19,51 +23,49 @@ const pillars = [
     icon: MapPin,
     title: "Gizlilik Korumalı Mahalle Keşfi",
     description:
-      "Tam ev adresin gizli kalır; yalnızca yaklaşık mahalle yarıçapında yakın komşularla eşleşirsin.",
+      "Tam ev adresin gizli kalır; yalnızca ~500m bulanıklaştırılmış mahalle yarıçapında komşularla eşleşirsin.",
   },
   {
     icon: ShieldCheck,
-    title: "Güvenli Teslim ve Dayanışma",
+    title: "Komşuluk Güven Rozetleri & KVKK",
     description:
-      "Doğrulanmış komşu profilleri, takvim kontrolü ve teslim koduyla güvenle ödünç al ve iade et.",
+      "Doğrulanmış Komşu ve Hızlı Yanıt rozetleri, HttpOnly güvenli oturum ve tek tıkla KVKK veri yönetimi.",
   },
 ] as const;
 
-const sampleBadges = [
+const sampleTrustBadges = computeNeighborTrustBadges({
+  verificationLevel: "NEIGHBORHOOD_VERIFIED",
+  trustScore: 4.95,
+  completedSharesCount: 12,
+  avgResponseMinutes: 14,
+});
+
+const sampleStatusBadges = [
   ITEM_STATUS_BADGES.AVAILABLE,
   ITEM_SHARING_TYPE_BADGES.BORROW,
-  VERIFICATION_LEVEL_BADGES.NEIGHBORHOOD_VERIFIED,
-  BORROW_REQUEST_STATUS_BADGES.PENDING,
   BORROW_REQUEST_STATUS_BADGES.RETURNED,
   NEED_URGENCY_BADGES.HIGH,
 ] as const;
 
-export default function HomePage() {
+export default async function HomePage() {
+  const sessionUser = await getCurrentSessionUser();
+
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border bg-surface/80 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"
-            >
-              <HandHeart className="h-5 w-5" />
-            </span>
-            <span className="text-lg font-bold tracking-tight">KOMŞU</span>
-          </div>
-          <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-            Faz 2 • Veritabanı &amp; Güvenlik Hazır
-          </span>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-4 py-14 sm:px-6">
         <section aria-labelledby="hero-heading" className="max-w-3xl space-y-6">
-          <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-medium text-primary">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Yapay Zekâ Destekli Komşuluk Dayanışması
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-primary sm:text-sm">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Yapay Zekâ Destekli Komşuluk Dayanışması
+            </p>
+            <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Faz 3 • Kimlik Doğrulama &amp; Güven Sistemi Aktif
+            </span>
+          </div>
+
           <h1
             id="hero-heading"
             className="text-4xl font-bold tracking-tight sm:text-5xl"
@@ -77,13 +79,59 @@ export default function HomePage() {
             tüketimi azaltır ve mahalle kültürünü dijitale taşır.
           </p>
 
-          <div
-            aria-label="Mahalle paylaşım durum rozetleri"
-            className="flex flex-wrap items-center gap-2 pt-2"
-          >
-            {sampleBadges.map((badge) => (
-              <StatusBadge key={badge.label} meta={badge} />
-            ))}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {sessionUser ? (
+              <Link
+                href={
+                  sessionUser.onboardingCompleted ? "/profil" : "/onboarding"
+                }
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95"
+              >
+                <span>Komşu Profilime Git</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/kayit"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95"
+                >
+                  <span>Mahallene Katıl</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/giris"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted"
+                >
+                  <span>Giriş Yap</span>
+                </Link>
+              </>
+            )}
+
+            <Link
+              href="/komsu/11111111-1111-4111-8111-111111111111"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary/50"
+            >
+              <Users className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Örnek Komşu Güven Profilini İncele</span>
+            </Link>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Komşu Güven &amp; Paylaşım Rozetleri
+            </p>
+            <div
+              aria-label="Komşu güven ve paylaşım rozetleri"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {sampleTrustBadges.map((badge) => (
+                <TrustBadgePill key={badge.key} badge={badge} />
+              ))}
+              {sampleStatusBadges.map((badge) => (
+                <StatusBadge key={badge.label} meta={badge} />
+              ))}
+            </div>
           </div>
         </section>
 
@@ -109,7 +157,17 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        KOMŞU Platformu — Güvenlik, Performans ve Mahalle Dayanışması Odaklı
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+          <span>
+            KOMŞU Platformu — Güvenlik, Performans ve Mahalle Dayanışması Odaklı
+          </span>
+          <Link
+            href="/kvkk"
+            className="font-medium text-primary underline-offset-2 hover:underline"
+          >
+            KVKK Aydınlatma Metni &amp; Gizlilik
+          </Link>
+        </div>
       </footer>
     </div>
   );
