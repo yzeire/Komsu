@@ -15,6 +15,8 @@ import type {
   NeedRequestStatusValue,
   NeedUrgencyValue,
   NotificationTypeValue,
+  ReportReasonValue,
+  ReportStatusValue,
   VerificationLevelValue,
 } from "@/lib/validations/enums";
 
@@ -28,7 +30,9 @@ export interface LocalUserRecord {
   bio: string | null;
   verificationLevel: VerificationLevelValue;
   trustScore: number;
+  reviewsCount: number;
   completedSharesCount: number;
+  isModerator: boolean;
   avgResponseMinutes: number | null;
   neighborhoodName: string | null;
   districtName: string | null;
@@ -100,6 +104,7 @@ export interface LocalBorrowHistoryEntry {
 
 export interface LocalReviewSummary {
   id: string;
+  borrowRequestId?: string;
   authorId: string;
   authorDisplayName: string;
   targetUserId: string;
@@ -109,6 +114,23 @@ export interface LocalReviewSummary {
   isOnTime: boolean;
   isItemClean: boolean;
   createdAt: Date;
+}
+
+export interface LocalReportRecord {
+  id: string;
+  reporterId: string;
+  reportedUserId: string | null;
+  reportedItemId: string | null;
+  borrowRequestId: string | null;
+  reportedMessageId: string | null;
+  reason: ReportReasonValue;
+  details: string;
+  status: ReportStatusValue;
+  resolutionNote: string | null;
+  resolvedById: string | null;
+  resolvedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface LocalBorrowRequestRecord {
@@ -193,6 +215,7 @@ interface LocalDevState {
   needOffers: Map<string, LocalNeedOfferRecord>;
   borrowHistoryByUser: Map<string, LocalBorrowHistoryEntry[]>;
   reviewsByTargetUser: Map<string, LocalReviewSummary[]>;
+  reports: Map<string, LocalReportRecord>;
 }
 
 const DEMO_USER_AYSE_ID = "11111111-1111-4111-8111-111111111111";
@@ -214,6 +237,7 @@ function createInitialSeedState(): LocalDevState {
   const needOffers = new Map<string, LocalNeedOfferRecord>();
   const borrowHistoryByUser = new Map<string, LocalBorrowHistoryEntry[]>();
   const reviewsByTargetUser = new Map<string, LocalReviewSummary[]>();
+  const reports = new Map<string, LocalReportRecord>();
 
   const caferagaBlurred = blurCoordinates(
     { lat: 40.9879, lng: 29.0268 },
@@ -242,7 +266,9 @@ function createInitialSeedState(): LocalDevState {
     bio: "Hafta sonları ahşap tamiratı ve balkonda bitki bakımıyla ilgileniyorum. El aletlerimi mahalledeki komşularla paylaşmaktan mutluluk duyarım.",
     verificationLevel: "NEIGHBORHOOD_VERIFIED",
     trustScore: 4.95,
+    reviewsCount: 2,
     completedSharesCount: 12,
+    isModerator: true,
     avgResponseMinutes: 14,
     neighborhoodName: "Caferağa",
     districtName: "Kadıköy",
@@ -270,7 +296,9 @@ function createInitialSeedState(): LocalDevState {
     bio: "Kamp ve doğa yürüyüşü ekipmanlarımı yılın büyük kısmında ödünç verebilirim.",
     verificationLevel: "EMAIL_VERIFIED",
     trustScore: 4.8,
+    reviewsCount: 0,
     completedSharesCount: 4,
+    isModerator: false,
     avgResponseMinutes: 22,
     neighborhoodName: "Moda",
     districtName: "Kadıköy",
@@ -301,7 +329,9 @@ function createInitialSeedState(): LocalDevState {
     bio: "Rasimpaşa'da kitap, kamp matı ve küçük mutfak aletlerimi komşularla paylaşıyorum.",
     verificationLevel: "NEIGHBORHOOD_VERIFIED",
     trustScore: 4.9,
+    reviewsCount: 0,
     completedSharesCount: 9,
+    isModerator: false,
     avgResponseMinutes: 18,
     neighborhoodName: "Rasimpaşa",
     districtName: "Kadıköy",
@@ -329,7 +359,9 @@ function createInitialSeedState(): LocalDevState {
     bio: "Beşiktaş Abbasağa'da film geceleri için projektör ve doğa sporları ekipmanlarımı ödünç veriyorum.",
     verificationLevel: "PHONE_VERIFIED",
     trustScore: 4.85,
+    reviewsCount: 0,
     completedSharesCount: 6,
+    isModerator: false,
     avgResponseMinutes: 25,
     neighborhoodName: "Abbasağa",
     districtName: "Beşiktaş",
@@ -790,6 +822,25 @@ function createInitialSeedState(): LocalDevState {
     updatedAt: new Date(nowSeed.getTime() - 12 * 60 * 60 * 1000),
   });
 
+  const seedReportId = "eeee0001-1111-4111-8111-111111111111";
+  reports.set(seedReportId, {
+    id: seedReportId,
+    reporterId: burak.id,
+    reportedUserId: kerem.id,
+    reportedItemId: null,
+    borrowRequestId: null,
+    reportedMessageId: null,
+    reason: "NO_SHOW",
+    details:
+      "Planlanan buluşma saatinde komşumuzla irtibat kuramadık, takvim hatırlatması konusunda incelenmesini rica ederim.",
+    status: "OPEN",
+    resolutionNote: null,
+    resolvedById: null,
+    resolvedAt: null,
+    createdAt: new Date(nowSeed.getTime() - 4 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 4 * 60 * 60 * 1000),
+  });
+
   return {
     users,
     items,
@@ -800,6 +851,7 @@ function createInitialSeedState(): LocalDevState {
     needOffers,
     borrowHistoryByUser,
     reviewsByTargetUser,
+    reports,
   };
 }
 
@@ -861,7 +913,9 @@ export function createLocalUserAccount(params: {
     bio: null,
     verificationLevel: isVerified ? "EMAIL_VERIFIED" : "UNVERIFIED",
     trustScore: 5.0,
+    reviewsCount: 0,
     completedSharesCount: 0,
+    isModerator: false,
     avgResponseMinutes: null,
     neighborhoodName: null,
     districtName: null,

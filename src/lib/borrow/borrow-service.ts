@@ -29,6 +29,7 @@ import {
 import { emitBorrowLifecycleNotification } from "@/lib/notifications/borrow-notification-hooks";
 import { prisma } from "@/lib/prisma";
 import { ensureUserProfileProvisioned } from "@/lib/profile/profile-service";
+import { getReviewedBorrowRequestIdsByAuthor } from "@/lib/reviews/review-service";
 import { isDatabaseConfigured } from "@/lib/supabase/server";
 import type {
   BorrowRequestStatusValue,
@@ -69,6 +70,7 @@ export interface BorrowRequestView {
   createdAtIso: string;
   updatedAtIso: string;
   availableActions: BorrowActionKey[];
+  hasReviewedByViewer?: boolean;
 }
 
 export interface BorrowServiceResult {
@@ -358,11 +360,17 @@ export async function listBorrowRequestsForUser(
       take: 60,
     });
 
+    const reviewedIds = await getReviewedBorrowRequestIdsByAuthor(
+      userId,
+      rows.filter((r) => r.status === "RETURNED").map((r) => r.id),
+    );
+
     const incoming: BorrowRequestView[] = [];
     const outgoing: BorrowRequestView[] = [];
     for (const row of rows) {
       const view = mapPrismaRecordToView(row, userId);
       if (!view) continue;
+      view.hasReviewedByViewer = reviewedIds.has(view.id);
       if (view.role === "LENDER") {
         incoming.push(view);
       } else {
@@ -378,12 +386,18 @@ export async function listBorrowRequestsForUser(
     .filter((req) => req.lenderId === userId || req.borrowerId === userId)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
+  const reviewedIds = await getReviewedBorrowRequestIdsByAuthor(
+    userId,
+    records.filter((r) => r.status === "RETURNED").map((r) => r.id),
+  );
+
   const incoming: BorrowRequestView[] = [];
   const outgoing: BorrowRequestView[] = [];
 
   for (const record of records) {
     const view = buildLocalBorrowRequestView(record, userId);
     if (!view) continue;
+    view.hasReviewedByViewer = reviewedIds.has(view.id);
     if (view.role === "LENDER") {
       incoming.push(view);
     } else {

@@ -8,6 +8,7 @@ import {
   Megaphone,
   MessageCircle,
   PlusCircle,
+  ShieldAlert,
   ShieldCheck,
   UserCircle2,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SafeUserText } from "@/components/ui/safe-text";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getTotalUnreadMessagesCount } from "@/lib/messaging/messaging-service";
+import { isSessionUserModerator } from "@/lib/moderation/report-service";
 import { listNotificationsForUser } from "@/lib/notifications/notification-service";
 
 export async function SiteHeader() {
@@ -28,12 +30,13 @@ export async function SiteHeader() {
       : "/onboarding"
     : "/giris";
 
-  const [notificationFeed, unreadMessagesCount] = sessionUser
+  const [notificationFeed, unreadMessagesCount, isModerator] = sessionUser
     ? await Promise.all([
         listNotificationsForUser(sessionUser.id, { limit: 20 }),
         getTotalUnreadMessagesCount(sessionUser.id),
+        isSessionUserModerator(sessionUser),
       ])
-    : [null, 0];
+    : [null, 0, false];
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
@@ -108,6 +111,19 @@ export async function SiteHeader() {
                     </span>
                   ) : null}
                 </Link>
+
+                {isModerator ? (
+                  <Link
+                    href="/moderasyon"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+                  >
+                    <ShieldAlert
+                      className="h-4 w-4 text-status-warning-fg"
+                      aria-hidden="true"
+                    />
+                    <span>Moderasyon</span>
+                  </Link>
+                ) : null}
               </>
             ) : null}
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeItemPhotoWithGemini } from "@/lib/ai/gemini-item-service";
+import { moderateItemContentWithGemini } from "@/lib/ai/gemini-moderation-service";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import {
   checkRateLimit,
@@ -87,6 +88,28 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Faz 10: Görsel ve ipucu metni için otomatik yasaklı/uygunsuz ürün denetimi
+  const moderation = await moderateItemContentWithGemini({
+    fileName: rawFile.name,
+    description: hintText,
+    imageBytes: bytes,
+    imageMimeType: verified.detectedMimeType,
+  });
+
+  if (!moderation.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: {
+          code: "CONTENT_MODERATION_REJECTED",
+          message: moderation.reasonTr,
+          categories: moderation.categories,
+        },
+      },
+      { status: 422, headers: rateLimit.headers },
+    );
+  }
+
   const analysis = await analyzeItemPhotoWithGemini({
     bytes,
     mimeType: verified.detectedMimeType,
@@ -98,6 +121,10 @@ export async function POST(request: NextRequest) {
     {
       ok: true,
       suggestion: analysis.suggestion,
+      moderation: {
+        decision: moderation.decision,
+        provider: moderation.provider,
+      },
       meta: {
         provider: analysis.provider,
         model: analysis.model,

@@ -4,6 +4,7 @@ import {
   generateItemEmbedding768,
   type GeminiLikeClient,
 } from "@/lib/ai/gemini-item-service";
+import { moderateItemContentWithGemini } from "@/lib/ai/gemini-moderation-service";
 import { getLocalDevState } from "@/lib/auth/local-dev-store";
 import type { AuthenticatedSessionUser } from "@/lib/auth/session";
 import { deleteOwnedItemImageFromStorage } from "@/lib/media/item-image-storage";
@@ -122,7 +123,8 @@ export type ItemServiceMutationResult =
         | "FORBIDDEN"
         | "INVALID_STORAGE_OWNERSHIP"
         | "ACTIVE_BORROW_CONFLICT"
-        | "LOCATION_PRIVACY_VIOLATION";
+        | "LOCATION_PRIVACY_VIOLATION"
+        | "MODERATION_REJECTED";
       message: string;
     };
 
@@ -228,6 +230,23 @@ export async function createSharedItem(
         err instanceof Error
           ? err.message
           : "Konum gizliliği kurallarına aykırı adres bilgisi tespit edildi.",
+    };
+  }
+
+  // Faz 10: İlan başlığı, açıklaması ve etiketleri için AI yasaklı ürün/içerik kontrolü
+  const moderation = await moderateItemContentWithGemini(
+    {
+      title: input.title,
+      description: input.description,
+      tags: input.tags,
+    },
+    injectedAiClient,
+  );
+  if (!moderation.allowed) {
+    return {
+      ok: false,
+      code: "MODERATION_REJECTED",
+      message: moderation.reasonTr,
     };
   }
 
@@ -392,6 +411,23 @@ export async function updateOwnedSharedItem(
         err instanceof Error
           ? err.message
           : "Konum gizliliği kurallarına aykırı adres bilgisi tespit edildi.",
+    };
+  }
+
+  // Faz 10: İlan başlığı, açıklaması ve etiketleri için AI yasaklı ürün/içerik kontrolü
+  const moderation = await moderateItemContentWithGemini(
+    {
+      title: input.title,
+      description: input.description,
+      tags: input.tags,
+    },
+    injectedAiClient,
+  );
+  if (!moderation.allowed) {
+    return {
+      ok: false,
+      code: "MODERATION_REJECTED",
+      message: moderation.reasonTr,
     };
   }
 

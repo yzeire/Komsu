@@ -15,6 +15,7 @@ import { ItemImageGallery } from "@/components/items/item-image-gallery";
 import { ItemOwnerControls } from "@/components/items/item-owner-controls";
 import { ItemQuickRequestButton } from "@/components/items/item-quick-request-button";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ReportButtonModal } from "@/components/moderation/report-modal";
 import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -96,6 +97,15 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
               itemTitle={item.title}
               currentStatus={item.status}
               redirectOnDelete
+            />
+          ) : sessionUser ? (
+            <ReportButtonModal
+              targetLabel="Bu İlan"
+              reportedItemId={item.id}
+              reportedUserId={item.owner.id}
+              defaultReason="INAPPROPRIATE_CONTENT"
+              buttonLabel="İlanı Bildir"
+              compact
             />
           ) : null}
         </div>

@@ -155,7 +155,7 @@ export function NeighborProfileCard({
             <dd className="text-lg font-bold tracking-tight text-foreground">
               {profile.trustScore.toFixed(2)}{" "}
               <span className="text-xs font-normal text-muted-foreground">
-                / 5.00
+                / 5.00 ({profile.reviewsCount} yorum)
               </span>
             </dd>
           </div>
