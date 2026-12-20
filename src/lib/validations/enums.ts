@@ -77,6 +77,18 @@ export const REPORT_STATUSES = [
 ] as const;
 export type ReportStatusValue = (typeof REPORT_STATUSES)[number];
 
+export const NOTIFICATION_TYPES = [
+  "BORROW_REQUEST_CREATED",
+  "BORROW_REQUEST_APPROVED",
+  "BORROW_REQUEST_REJECTED",
+  "BORROW_REQUEST_CANCELLED",
+  "HANDOVER_CONFIRMED",
+  "RETURN_CONFIRMED",
+  "RETURN_REMINDER",
+  "NEW_MESSAGE",
+] as const;
+export type NotificationTypeValue = (typeof NOTIFICATION_TYPES)[number];
+
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/webp",
   "image/jpeg",

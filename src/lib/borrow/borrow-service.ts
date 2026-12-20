@@ -26,6 +26,7 @@ import {
   getAvailableActionsForRole,
   type BorrowActionKey,
 } from "@/lib/borrow/state-machine";
+import { emitBorrowLifecycleNotification } from "@/lib/notifications/borrow-notification-hooks";
 import { prisma } from "@/lib/prisma";
 import { ensureUserProfileProvisioned } from "@/lib/profile/profile-service";
 import { isDatabaseConfigured } from "@/lib/supabase/server";
@@ -492,6 +493,11 @@ export async function createBorrowRequest(params: {
     });
 
     const view = mapPrismaRecordToView(created, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "BORROW_REQUEST_CREATED",
+      borrowRequestId: created.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message:
@@ -575,6 +581,11 @@ export async function createBorrowRequest(params: {
 
   state.borrowRequests.set(record.id, record);
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "BORROW_REQUEST_CREATED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
 
   return {
     ok: true,
@@ -672,6 +683,11 @@ export async function approveBorrowRequest(params: {
     await recalculatePrismaItemStatus(existing.itemId);
 
     const view = mapPrismaRecordToView(updated, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "BORROW_REQUEST_APPROVED",
+      borrowRequestId: updated.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message:
@@ -748,6 +764,11 @@ export async function approveBorrowRequest(params: {
   recalculateLocalItemStatus(record.itemId);
 
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "BORROW_REQUEST_APPROVED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
   return {
     ok: true,
     message:
@@ -806,6 +827,11 @@ export async function rejectBorrowRequest(params: {
     });
 
     const view = mapPrismaRecordToView(updated, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "BORROW_REQUEST_REJECTED",
+      borrowRequestId: updated.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message: "Ödünç talebi reddedildi.",
@@ -844,6 +870,11 @@ export async function rejectBorrowRequest(params: {
   record.updatedAt = new Date();
 
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "BORROW_REQUEST_REJECTED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
   return {
     ok: true,
     message: "Ödünç talebi reddedildi.",
@@ -911,6 +942,11 @@ export async function cancelBorrowRequest(params: {
     await recalculatePrismaItemStatus(existing.itemId);
 
     const view = mapPrismaRecordToView(updated, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "BORROW_REQUEST_CANCELLED",
+      borrowRequestId: updated.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message: "Ödünç talebi iptal edildi ve takvim yeniden müsait hale getirildi.",
@@ -958,6 +994,11 @@ export async function cancelBorrowRequest(params: {
   recalculateLocalItemStatus(record.itemId);
 
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "BORROW_REQUEST_CANCELLED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
   return {
     ok: true,
     message:
@@ -1037,6 +1078,11 @@ export async function confirmHandoverWithCode(params: {
     await recalculatePrismaItemStatus(existing.itemId);
 
     const view = mapPrismaRecordToView(updated, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "HANDOVER_CONFIRMED",
+      borrowRequestId: updated.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message:
@@ -1094,6 +1140,11 @@ export async function confirmHandoverWithCode(params: {
   recalculateLocalItemStatus(record.itemId);
 
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "HANDOVER_CONFIRMED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
   return {
     ok: true,
     message:
@@ -1181,6 +1232,11 @@ export async function confirmReturnWithCode(params: {
     await recalculatePrismaItemStatus(existing.itemId);
 
     const view = mapPrismaRecordToView(updated, sessionUser.id);
+    await emitBorrowLifecycleNotification({
+      eventType: "RETURN_CONFIRMED",
+      borrowRequestId: updated.id,
+      actorUserId: sessionUser.id,
+    });
     return {
       ok: true,
       message:
@@ -1241,6 +1297,11 @@ export async function confirmReturnWithCode(params: {
   recalculateLocalItemStatus(record.itemId);
 
   const view = buildLocalBorrowRequestView(record, sessionUser.id);
+  await emitBorrowLifecycleNotification({
+    eventType: "RETURN_CONFIRMED",
+    borrowRequestId: record.id,
+    actorUserId: sessionUser.id,
+  });
   return {
     ok: true,
     message:

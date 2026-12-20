@@ -111,6 +111,19 @@ enum ReportStatus {
   @@map("report_status")
 }
 
+enum NotificationType {
+  BORROW_REQUEST_CREATED
+  BORROW_REQUEST_APPROVED
+  BORROW_REQUEST_REJECTED
+  BORROW_REQUEST_CANCELLED
+  HANDOVER_CONFIRMED
+  RETURN_CONFIRMED
+  RETURN_REMINDER
+  NEW_MESSAGE
+
+  @@map("notification_type")
+}
+
 model User {
   id                   String                                @id @default(uuid()) @db.Uuid
   email                String                                @unique @db.VarChar(255)
@@ -148,6 +161,7 @@ model User {
   needRequests           NeedRequest[]
   reportsFiled           Report[]        @relation("ReporterReports")
   reportsReceived        Report[]        @relation("ReportedUserReports")
+  notifications          Notification[]
 
   @@index([cityName, districtName, neighborhoodName], map: "idx_users_neighborhood")
   @@map("users")
@@ -224,9 +238,10 @@ model BorrowRequest {
   item     Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
   borrower User      @relation("BorrowerRequests", fields: [borrowerId], references: [id], onDelete: Cascade)
   lender   User      @relation("LenderRequests", fields: [lenderId], references: [id], onDelete: Cascade)
-  messages Message[]
-  reviews  Review[]
-  reports  Report[]
+  messages      Message[]
+  reviews       Review[]
+  reports       Report[]
+  notifications Notification[]
 
   @@index([itemId, status, startDate, endDate], map: "idx_borrow_requests_item_calendar")
   @@index([borrowerId, status, createdAt(sort: Desc)], map: "idx_borrow_requests_borrower")
@@ -320,4 +335,25 @@ model Report {
   @@index([reporterId, createdAt(sort: Desc)], map: "idx_reports_reporter")
   @@index([status, createdAt(sort: Desc)], map: "idx_reports_status")
   @@map("reports")
+}
+
+model Notification {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  type            NotificationType
+  title           String           @db.VarChar(160)
+  body            String           @db.VarChar(500)
+  href            String?          @db.VarChar(255)
+  borrowRequestId String?          @map("borrow_request_id") @db.Uuid
+  isRead          Boolean          @default(false) @map("is_read")
+  readAt          DateTime?        @map("read_at") @db.Timestamptz(6)
+  emailSentAt     DateTime?        @map("email_sent_at") @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  borrowRequest BorrowRequest? @relation(fields: [borrowRequestId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt(sort: Desc), id(sort: Desc)], map: "idx_notifications_user_unread_cursor")
+  @@index([borrowRequestId, type], map: "idx_notifications_request_type")
+  @@map("notifications")
 }

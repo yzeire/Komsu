@@ -11,6 +11,7 @@ import {
   Layers,
   LogIn,
   Menu,
+  MessageCircle,
   PlusCircle,
   ShieldCheck,
   UserCircle2,
@@ -56,6 +57,11 @@ export function MobileMenuSheet({
             href: "/talepler",
             label: "Paylaşım Taleplerim",
             icon: CalendarCheck2,
+          },
+          {
+            href: "/mesajlar",
+            label: "Mesajlarım",
+            icon: MessageCircle,
           },
           {
             href: profileHref,

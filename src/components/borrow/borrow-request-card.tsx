@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Copy,
   KeyRound,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   XCircle,
@@ -511,6 +512,14 @@ export function BorrowRequestCard({ request }: BorrowRequestCardProps) {
               </span>
             </Button>
           ) : null}
+
+          <Link
+            href={`/mesajlar/${request.id}`}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 hover:bg-surface-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <MessageCircle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <span>Sohbeti Aç</span>
+          </Link>
         </div>
 
         {canCancel ? (

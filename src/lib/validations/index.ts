@@ -53,3 +53,4 @@ export * from "./auth";
 export * from "./item-ai";
 export * from "./discovery";
 export * from "./borrow";
+export * from "./messaging";
