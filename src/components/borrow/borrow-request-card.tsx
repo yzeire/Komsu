@@ -14,6 +14,7 @@ import {
   MessageCircle,
   RefreshCw,
   ShieldCheck,
+  Star,
   XCircle,
 } from "lucide-react";
 import {
@@ -25,6 +26,7 @@ import {
   rejectBorrowRequestAction,
 } from "@/app/actions/borrow-actions";
 import { BorrowStatusTimeline } from "@/components/borrow/borrow-status-timeline";
+import { PostReturnReviewModal } from "@/components/reviews/post-return-review-modal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -78,6 +80,10 @@ export function BorrowRequestCard({ request }: BorrowRequestCardProps) {
     phase: OneTimeCodePhase;
   } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [hasReviewed, setHasReviewed] = useState(
+    Boolean(request.hasReviewedByViewer),
+  );
 
   const isLender = request.role === "LENDER";
   const statusMeta = BORROW_REQUEST_STATUS_BADGES[optimisticStatus];
@@ -219,6 +225,9 @@ export function BorrowRequestCard({ request }: BorrowRequestCardProps) {
       setModal(null);
       setRevealedCode(null);
       setActionSuccess(result.message);
+      if (!hasReviewed) {
+        setReviewModalOpen(true);
+      }
       router.refresh();
     });
   };
@@ -520,6 +529,24 @@ export function BorrowRequestCard({ request }: BorrowRequestCardProps) {
             <MessageCircle className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>Sohbeti Aç</span>
           </Link>
+
+          {optimisticStatus === "RETURNED" ? (
+            hasReviewed ? (
+              <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-status-success-border bg-status-success-bg px-3 py-1.5 text-xs font-semibold text-status-success-fg">
+                <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                <span>Değerlendirildi</span>
+              </span>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setReviewModalOpen(true)}
+              >
+                <Star className="h-4 w-4" aria-hidden="true" />
+                <span>Komşunu Değerlendir</span>
+              </Button>
+            )
+          ) : null}
         </div>
 
         {canCancel ? (
@@ -803,6 +830,16 @@ export function BorrowRequestCard({ request }: BorrowRequestCardProps) {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* İade Sonrası 3 Saniyelik Nazik Değerlendirme Modalı */}
+      <PostReturnReviewModal
+        open={reviewModalOpen}
+        onOpenChange={setReviewModalOpen}
+        borrowRequestId={request.id}
+        itemTitle={request.itemTitle}
+        counterpartDisplayName={request.counterpartDisplayName}
+        onSubmitted={() => setHasReviewed(true)}
+      />
     </Card>
   );
 }

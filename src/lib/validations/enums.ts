@@ -88,6 +88,8 @@ export const NOTIFICATION_TYPES = [
   "NEW_MESSAGE",
   "NEED_MATCH_SUGGESTION",
   "NEED_OFFER_RECEIVED",
+  "REVIEW_RECEIVED",
+  "REPORT_UPDATED",
 ] as const;
 export type NotificationTypeValue = (typeof NOTIFICATION_TYPES)[number];
 

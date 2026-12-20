@@ -103,6 +103,7 @@ export interface RawUserRecordForPublicView {
   bio?: string | null;
   verificationLevel: VerificationLevelValue;
   trustScore: number;
+  reviewsCount?: number;
   completedSharesCount: number;
   avgResponseMinutes?: number | null;
   neighborhoodName?: string | null;
@@ -114,6 +115,7 @@ export interface RawUserRecordForPublicView {
   email?: unknown;
   fullName?: unknown;
   phoneHash?: unknown;
+  isModerator?: unknown;
   approxLat?: unknown;
   approxLng?: unknown;
   lat?: unknown;
@@ -129,6 +131,7 @@ export interface PublicNeighborProfile {
   bio: string | null;
   verificationLevel: VerificationLevelValue;
   trustScore: number;
+  reviewsCount: number;
   completedSharesCount: number;
   avgResponseMinutes: number | null;
   neighborhoodName: string | null;
@@ -161,6 +164,7 @@ export function sanitizePublicNeighborProfile(
     bio: record.bio ?? null,
     verificationLevel: record.verificationLevel,
     trustScore: Number(record.trustScore.toFixed(2)),
+    reviewsCount: Math.max(0, Math.trunc(record.reviewsCount ?? 0)),
     completedSharesCount: record.completedSharesCount,
     avgResponseMinutes: record.avgResponseMinutes ?? null,
     neighborhoodName: record.neighborhoodName ?? null,

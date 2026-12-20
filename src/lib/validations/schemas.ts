@@ -251,6 +251,7 @@ export const createReportSchema = z
     reportedUserId: uuidSchema.optional(),
     reportedItemId: uuidSchema.optional(),
     borrowRequestId: uuidSchema.optional(),
+    reportedMessageId: uuidSchema.optional(),
     reason: z.enum(REPORT_REASONS, {
       errorMap: () => ({ message: "Lütfen bildirim nedenini seçin." }),
     }),
@@ -266,11 +267,14 @@ export const createReportSchema = z
   .refine(
     (data) =>
       Boolean(
-        data.reportedUserId || data.reportedItemId || data.borrowRequestId,
+        data.reportedUserId ||
+          data.reportedItemId ||
+          data.borrowRequestId ||
+          data.reportedMessageId,
       ),
     {
       message:
-        "Bildirim oluşturmak için ilgili kullanıcı, ilan veya paylaşım talebi belirtilmelidir.",
+        "Bildirim oluşturmak için ilgili kullanıcı, ilan, mesaj veya paylaşım talebi belirtilmelidir.",
       path: ["reason"],
     },
   );

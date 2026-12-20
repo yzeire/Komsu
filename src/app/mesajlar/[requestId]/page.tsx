@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/layout/site-header";
 import { BorrowChatRoom } from "@/components/messaging/borrow-chat-room";
+import { ReportButtonModal } from "@/components/moderation/report-modal";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import {
   getChatThreadDetails,
@@ -43,7 +44,17 @@ export default async function ChatThreadPage({ params }: ChatThreadPageProps) {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-4 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 space-y-3 px-3 py-4 sm:px-6 sm:py-6">
+        <div className="flex justify-end">
+          <ReportButtonModal
+            targetLabel="Bu Sohbet / Paylaşım"
+            borrowRequestId={details.thread.borrowRequestId}
+            reportedUserId={details.thread.counterpartId}
+            defaultReason="HARASSMENT"
+            buttonLabel="Sohbeti Bildir"
+            compact
+          />
+        </div>
         <BorrowChatRoom
           currentUserId={sessionUser.id}
           currentUserDisplayName={sessionUser.displayName}
