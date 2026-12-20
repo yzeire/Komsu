@@ -132,6 +132,12 @@ npm run dev
 - `/api/ai/analyze-item` & `src/lib/ai/gemini-item-service.ts` — Google Gemini Vision (`@google/genai` `0.3.x`, kullanıcı bazlı rate limit) ile fotoğraftan otomatik Türkçe başlık, kategori, açıklama, durum ve etiket önerisi + 768 boyutlu `pgvector` embedding üretimi
 - `/ilan/[id]` & `/ilan/[id]/duzenle` — Koordinat/PII sızdırmayan herkese açık eşya detay sayfası ve IDOR korumalı ilan düzenleme, geçici olarak "Paylaşıma Kapalı" (`PAUSED`) yapma ve silme akışları
 
+## Konum Bazlı Keşif, Harita Görünümü ve Hibrit Arama (Faz 6)
+- `/kesfet` & `/api/discovery/items` — PostGIS `ST_DWithin` yarıçap filtrelemesi (`500m`, `1km`, `3km`, `5km`), anahtar kelime + kategori + `pgvector` doğal dil semantik hibrit araması, Zod doğrulaması ve `discovery` rate limiting
+- Gizlilik Korumalı Harita (`Leaflet 1.9.4` + `react-leaflet 5`) — `next/dynamic` (`ssr: false`) ile lazy-load edilen, tam ev pini yerine ~500m bulanıklaştırılmış mahalle yarıçap çemberi gösteren etkileşimli harita
+- Performans & UX — Server Components ilk yükleme, cursor-based pagination, `300ms` arama debounce ve sonuç bulunamadığında yarıçap genişletme / "İhtiyaç İlanı Aç" önerisi sunan `EmptyState`
+- `/ilan/[id]` — Optimize `next/image` çoklu görsel galerisi, komşu güven kartı, müsaitlik durumu ve hızlı ödünç/paylaşım talebi butonu
+
 ## Kalite Kapısı Komutları
 - `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü

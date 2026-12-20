@@ -570,3 +570,80 @@ export async function generateItemEmbedding768(
     dimensions: EMBEDDING_DIMENSIONS,
   };
 }
+
+/**
+ * Doğal dil arama sorgusunu ("hafta sonu kamp için mat ve çadır")
+ * 768 boyutlu `pgvector` arama vektörüne dönüştürür.
+ */
+export async function generateQueryEmbedding768(
+  queryText: string,
+  injectedClient?: GeminiLikeClient | null,
+): Promise<ItemEmbeddingOutcome> {
+  const cleaned = queryText.trim();
+  const client =
+    injectedClient !== undefined ? injectedClient : getGeminiClient();
+
+  if (client && cleaned.length > 0) {
+    try {
+      const res = await client.models.embedContent({
+        model: GEMINI_EMBEDDING_MODEL,
+        contents: [cleaned],
+        config: {
+          outputDimensionality: EMBEDDING_DIMENSIONS,
+        },
+      });
+
+      const rawValues = res.embeddings?.[0]?.values;
+      if (
+        Array.isArray(rawValues) &&
+        rawValues.length === EMBEDDING_DIMENSIONS &&
+        rawValues.every((n) => typeof n === "number" && Number.isFinite(n))
+      ) {
+        const normalized = normalizeVectorL2(rawValues);
+        return {
+          values: normalized,
+          pgVectorLiteral: formatPgVectorLiteral(normalized),
+          provider: "gemini-embedding",
+          dimensions: EMBEDDING_DIMENSIONS,
+        };
+      }
+    } catch {
+      // Ağ / kota kesintisinde arama deneyimini kesintiye uğratmadan yerel semantik vektöre düş
+    }
+  }
+
+  const fallbackValues = buildDeterministicSemanticVector768(cleaned);
+  return {
+    values: fallbackValues,
+    pgVectorLiteral: formatPgVectorLiteral(fallbackValues),
+    provider: "local-semantic-fallback",
+    dimensions: EMBEDDING_DIMENSIONS,
+  };
+}
+
+/**
+ * İki normalize edilmiş 768 boyutlu vektör arasındaki kosinüs benzerliğini [0, 1] aralığında hesaplar.
+ */
+export function computeCosineSimilarity(
+  a: readonly number[],
+  b: readonly number[],
+): number {
+  if (a.length === 0 || a.length !== b.length) {
+    return 0;
+  }
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const va = a[i] ?? 0;
+    const vb = b[i] ?? 0;
+    dot += va * vb;
+    normA += va * va;
+    normB += vb * vb;
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  if (denom <= 1e-12) {
+    return 0;
+  }
+  return Math.max(0, Math.min(1, dot / denom));
+}
