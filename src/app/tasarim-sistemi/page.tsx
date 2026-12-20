@@ -22,8 +22,10 @@ import {
   KOMSU_LIGHT_PALETTE,
   KOMSU_TYPOGRAPHY_SCALE,
 } from "@/lib/design-system/tokens";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Tasarım Sistemi ve Çekirdek UI Bileşenleri",
   description:
     "KOMŞU sıcak mahalle tasarım token'ları, WCAG 2.1 AA kontrast doğrulaması ve özelleştirilmiş shadcn/ui bileşenleri.",

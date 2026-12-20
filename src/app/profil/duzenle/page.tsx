@@ -6,8 +6,10 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnProfileDashboardData } from "@/lib/profile/profile-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Profilimi ve Mahallemi Düzenle",
   description:
     "Komşu görünen adınızı, tanıtımınızı ve ~500m gizlilik korumalı mahalle bilginizi güncelleyin.",

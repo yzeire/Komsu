@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { CheckCircle2, Loader2, MailCheck, RefreshCw } from "lucide-react";
 import { resendVerificationEmailPayload } from "@/app/actions/auth-actions";
 
@@ -42,13 +41,13 @@ export function ResendVerificationForm({
             Bulut SMTP yapılandırılmadığında e-posta doğrulamasını tek tıkla
             tamamlayıp 2 adımlı mahalle kurulumuna geçebilirsiniz:
           </p>
-          <Link
+          <a
             href={`/api/auth/callback?local_verify_token=${encodeURIComponent(devVerificationToken)}&next=/onboarding`}
             className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95"
           >
             <MailCheck className="h-4 w-4" aria-hidden="true" />
             <span>E-postamı Doğrula ve Devam Et</span>
-          </Link>
+          </a>
         </div>
       ) : null}
 

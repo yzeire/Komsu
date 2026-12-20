@@ -3,8 +3,10 @@ import Link from "next/link";
 import { ArrowLeft, Mail } from "lucide-react";
 import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
 import { SiteHeader } from "@/components/layout/site-header";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "E-posta Doğrulama",
   description:
     "Güvenli komşu profilinizi aktifleştirmek için e-posta adresinizi doğrulayın.",

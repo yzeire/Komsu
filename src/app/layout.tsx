@@ -1,18 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { AppBottomNavigation } from "@/components/layout/bottom-navigation";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { PwaServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
+import {
+  buildRootMetadata,
+  SITE_THEME_COLOR_DARK,
+  SITE_THEME_COLOR_LIGHT,
+} from "@/lib/seo/site-metadata";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: "KOMŞU — Mahallendeki Eşyaları Paylaş, Dayanışmayı Büyüt",
-    template: "%s | KOMŞU",
-  },
-  description:
-    "Yakın çevrendeki kullanılabilir eşyaları yapay zekâ desteğiyle keşfet, ödünç al veya komşularınla güvenle paylaş.",
+export const metadata: Metadata = buildRootMetadata();
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: SITE_THEME_COLOR_LIGHT },
+    { media: "(prefers-color-scheme: dark)", color: SITE_THEME_COLOR_DARK },
+  ],
 };
 
 export default function RootLayout({
@@ -41,6 +51,7 @@ export default function RootLayout({
             <AppBottomNavigation />
           </ToastProvider>
         </ThemeProvider>
+        <PwaServiceWorkerRegistrar />
       </body>
     </html>
   );

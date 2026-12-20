@@ -16,8 +16,10 @@ import { getCurrentSessionUser } from "@/lib/auth/session";
 import { formatTurkishDateShort } from "@/lib/borrow/calendar-utils";
 import { BORROW_REQUEST_STATUS_BADGES } from "@/lib/constants/status-badges";
 import { listChatThreadsForUser } from "@/lib/messaging/messaging-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Mesajlarım",
   description:
     "Ödünç taleplerinize bağlı 1-1 güvenli komşu sohbet odalarınızı ve teslim planlamalarınızı yönetin.",

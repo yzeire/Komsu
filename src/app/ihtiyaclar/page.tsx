@@ -6,12 +6,14 @@ import { DEFAULT_DISCOVERY_NEIGHBORHOOD } from "@/lib/discovery/discovery-servic
 import { getOwnerDefaultNeighborhoodContext } from "@/lib/items/item-service";
 import { listNearbyNeedRequests } from "@/lib/needs/need-service";
 import { formatPublicNeighborhoodLabel } from "@/lib/security/location-privacy";
+import { buildPageMetadata } from "@/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
-  title: "İhtiyaç Panosu (İhtiyacım Var) — KOMŞU",
+export const metadata: Metadata = buildPageMetadata({
+  title: "İhtiyaç Panosu (İhtiyacım Var)",
   description:
     "Mahallendeki komşuların ihtiyaç ilanlarını gör, tek tıkla paylaşım teklifi gönder veya kendi ihtiyaç ilanını yapay zekâ eşleştirmesiyle yayınla.",
-};
+  path: "/ihtiyaclar",
+});
 
 export default async function NeedsPage() {
   const sessionUser = await getCurrentSessionUser();

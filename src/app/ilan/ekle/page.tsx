@@ -5,8 +5,10 @@ import { ItemWizardForm } from "@/components/items/item-wizard-form";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnerDefaultNeighborhoodContext } from "@/lib/items/item-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Yeni Eşya Paylaş",
   description:
     "Fotoğraf yükleyin, yapay zekâ önerisiyle 3 adımda eşyanızı mahallenizdeki komşularla paylaşın.",

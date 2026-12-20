@@ -4,12 +4,14 @@ import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { LoginForm } from "@/components/auth/login-form";
 import { SiteHeader } from "@/components/layout/site-header";
 import { sanitizeNextRedirectPath } from "@/lib/validations/auth";
+import { buildPageMetadata } from "@/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Giriş Yap",
   description:
     "KOMŞU hesabınıza güvenle giriş yapın ve yakın çevrenizdeki eşya paylaşımlarına katılın.",
-};
+  path: "/giris",
+});
 
 interface LoginPageProps {
   searchParams: Promise<{

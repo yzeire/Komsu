@@ -3,12 +3,14 @@ import { MapPin, ShieldCheck } from "lucide-react";
 import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 import { SignUpForm } from "@/components/auth/signup-form";
 import { SiteHeader } from "@/components/layout/site-header";
+import { buildPageMetadata } from "@/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Mahallene Katıl",
   description:
     "KOMŞU'ya güvenle kayıt olun, tam adresinizi paylaşmadan ~500m mahalle dayanışmasına katılın.",
-};
+  path: "/kayit",
+});
 
 export default function SignUpPage() {
   return (

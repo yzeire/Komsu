@@ -12,8 +12,10 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { DeleteAccountCard } from "@/components/profile/delete-account-card";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnProfileDashboardData } from "@/lib/profile/profile-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "KVKK, Açık Rıza ve Veri Hakları Merkezi",
   description:
     "KVKK açık rıza durumunuzu inceleyin, tüm kişisel verilerinizi JSON olarak indirin veya hesabınızı silin.",

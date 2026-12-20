@@ -9,12 +9,14 @@ import {
   markThreadMessagesAsRead,
 } from "@/lib/messaging/messaging-service";
 import { uuidSchema, validateWithZod } from "@/lib/validations";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 interface ChatThreadPageProps {
   params: Promise<{ requestId: string }>;
 }
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Komşu Sohbeti",
   description:
     "Ödünç talebine bağlı 1-1 gerçek zamanlı, RLS korumalı komşu sohbet odası.",

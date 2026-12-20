@@ -20,3 +20,14 @@
 
 ## Denormalizasyon ve Performans Notu
 - `users.trust_score` ve `users.reviews_count` sütunları `trg_reviews_sync_user_aggregates` veritabanı tetikleyicisi (`SECURITY DEFINER`) ve servis katmanı ile atomik olarak güncel tutulur. Profil ve ilan kartlarında `AVG/COUNT` sorgusu yapılmadan tek okumada sunulur.
+
+## Faz 11 Bağımlılık Güvenliği Denetimi (`npm audit`)
+- **Tarih:** 2026-12-20
+- **Çözülen Kritik / Yüksek Açıklar:**
+  - `next` `15.1.12` -> `15.5.31` (Next.js 15 ana sürümü içinde en güncel güvenlik yaması; `eslint-config-next` ve `@next/bundle-analyzer` eşlendi)
+  - `vitest` & `@vitest/coverage-v8` `3.0.9` -> `3.2.7`
+  - `@playwright/test` `1.50.1` -> `1.66.1`
+  - `package.json` `overrides` ile `postcss@^8.5.35` ve `tinypool@^2.1.2` zorlanarak alt bağımlılıklardaki yüksek/kritik açıklar kapatıldı.
+- **Sonuç:** Kritik açık sayısı **0**'a düşürüldü.
+- **Kalan Bilinen Risk (Kabul & Azaltma):**
+  - `zod@3.24.x` (`GHSA-mrhx-c7xc-m3w5`, High): Çözüm major kırıcı yükseltme (`zod@4.x`) gerektirdiği için Faz 11 kapsamında `zod@3.24.x` korundu. Risk; tüm kullanıcı koleksiyon/metin şemalarında sıkı `.max()` üst sınırları (örn. etiket dizisi `max(10)`, açıklama `max(3000)`), gövde boyutu kontrolleri ve API rate-limiting (`429`) ile azaltılmıştır. `zod@4` geçişi ayrı bir teknik borç olarak Faz 12 sonrası planlanmıştır.

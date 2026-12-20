@@ -39,8 +39,14 @@ jobs:
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run Vitest unit & RLS tests
-        run: npm test
+      - name: Run Vitest unit, RLS & coverage tests
+        run: npm run test:coverage
 
       - name: Build Next.js production bundle
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run test:e2e
