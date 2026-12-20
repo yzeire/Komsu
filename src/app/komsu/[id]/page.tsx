@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ReportButtonModal } from "@/components/moderation/report-modal";
@@ -8,11 +9,17 @@ import { NeighborProfileCard } from "@/components/profile/neighbor-profile-card"
 import { SharedItemsSection } from "@/components/profile/shared-items-section";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getPublicNeighborProfilePageData } from "@/lib/profile/profile-service";
+import { buildPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 import { uuidSchema } from "@/lib/validations";
 
 interface PublicNeighborPageProps {
   params: Promise<{ id: string }>;
 }
+
+/** Metadata ve sayfa gövdesi aynı profil sorgusunu tek seferde paylaşır. */
+const loadNeighborProfileForRequest = cache((id: string) =>
+  getPublicNeighborProfilePageData(id),
+);
 
 export async function generateMetadata({
   params,
@@ -20,18 +27,20 @@ export async function generateMetadata({
   const { id } = await params;
   const validId = uuidSchema.safeParse(id);
   if (!validId.success) {
-    return { title: "Komşu Bulunamadı" };
+    return { title: "Komşu Bulunamadı", robots: NOINDEX_ROBOTS };
   }
 
-  const data = await getPublicNeighborProfilePageData(validId.data);
+  const data = await loadNeighborProfileForRequest(validId.data);
   if (!data) {
-    return { title: "Komşu Bulunamadı" };
+    return { title: "Komşu Bulunamadı", robots: NOINDEX_ROBOTS };
   }
 
-  return {
+  return buildPageMetadata({
     title: `${data.publicProfile.displayName} — Komşu Güven Profili`,
-    description: `${data.publicProfile.displayName} adlı komşumuzun paylaşılan eşyaları ve güven rozetleri.`,
-  };
+    description: `${data.publicProfile.displayName} adlı komşumuzun paylaştığı eşyalar, komşu değerlendirmeleri ve güven rozetleri.`,
+    path: `/komsu/${data.publicProfile.id}`,
+    type: "profile",
+  });
 }
 
 export default async function PublicNeighborProfilePage({
@@ -44,7 +53,7 @@ export default async function PublicNeighborProfilePage({
   }
 
   const [data, sessionUser] = await Promise.all([
-    getPublicNeighborProfilePageData(validId.data),
+    loadNeighborProfileForRequest(validId.data),
     getCurrentSessionUser(),
   ]);
   if (!data) {

@@ -76,11 +76,14 @@ export async function getCurrentSessionUser(): Promise<AuthenticatedSessionUser 
     };
   }
 
+  // Build sırasında oturuma bağlı sayfaların yanlışlıkla statik prerender
+  // edilmemesi için çerez okumasını her zaman istek bağlamına bağla.
+  const cookieStore = await cookies();
+
   if (!canUseLocalDevFallback()) {
     return null;
   }
 
-  const cookieStore = await cookies();
   const rawToken = cookieStore.get(LOCAL_AUTH_COOKIE_NAME)?.value;
   const payload = await verifyLocalSessionToken(rawToken);
   if (!payload) {

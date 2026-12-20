@@ -5,9 +5,11 @@ import { BorrowRequestsDashboard } from "@/components/borrow/borrow-requests-das
 import { SiteHeader } from "@/components/layout/site-header";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { listBorrowRequestsForUser } from "@/lib/borrow/borrow-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Paylaşım Taleplerim • KOMŞU",
+  robots: NOINDEX_ROBOTS,
+  title: "Paylaşım Taleplerim",
   description:
     "Gelen ve gönderdiğiniz ödünç alma taleplerini, takvim durumunu ve 6 haneli teslim/iade doğrulama kodlarını güvenle yönetin.",
 };

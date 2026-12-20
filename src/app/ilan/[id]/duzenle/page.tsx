@@ -8,12 +8,14 @@ import { Button } from "@/components/ui/button";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnedItemEditDraft } from "@/lib/items/item-service";
 import { uuidSchema } from "@/lib/validations";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 interface EditItemPageProps {
   params: Promise<{ id: string }>;
 }
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Eşya İlanını Düzenle",
   description:
     "Paylaştığınız eşya ilanının fotoğrafını, koşullarını ve mahalle gizlilik ayarlarını güncelleyin.",

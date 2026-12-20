@@ -3,12 +3,14 @@ import Link from "next/link";
 import { FileCheck2, Lock, MapPinOff, ShieldCheck } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { CURRENT_KVKK_POLICY_VERSION } from "@/lib/validations/auth";
+import { buildPageMetadata } from "@/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "KVKK Aydınlatma Metni ve Gizlilik İlkeleri",
   description:
     "6698 Sayılı Kişisel Verilerin Korunması Kanunu kapsamında KOMŞU veri minimizasyonu, ~500m konum bulanıklaştırma ve kullanıcı hakları.",
-};
+  path: "/kvkk",
+});
 
 export default function KvkkPage() {
   return (

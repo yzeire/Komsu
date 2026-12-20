@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
   ArrowLeft,
   Clock,
@@ -31,28 +32,45 @@ import {
   ITEM_STATUS_BADGES,
 } from "@/lib/constants/status-badges";
 import { getPublicItemDetailById } from "@/lib/items/item-service";
+import { buildPageMetadata, NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 import { uuidSchema } from "@/lib/validations";
 
 interface ItemDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
+/**
+ * Aynı istek içinde `generateMetadata` ve sayfa gövdesinin oturum + ilan
+ * sorgusunu tek seferde paylaşması için React `cache` ile tekilleştirilir.
+ */
+const loadItemDetailForRequest = cache(async (id: string) => {
+  const sessionUser = await getCurrentSessionUser();
+  const item = await getPublicItemDetailById(id, sessionUser?.id);
+  return { sessionUser, item };
+});
+
 export async function generateMetadata({
   params,
 }: ItemDetailPageProps): Promise<Metadata> {
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) {
-    return { title: "İlan Bulunamadı" };
+    return { title: "İlan Bulunamadı", robots: NOINDEX_ROBOTS };
   }
-  const sessionUser = await getCurrentSessionUser();
-  const item = await getPublicItemDetailById(id, sessionUser?.id);
+  const { item } = await loadItemDetailForRequest(id);
   if (!item) {
-    return { title: "İlan Bulunamadı" };
+    return { title: "İlan Bulunamadı", robots: NOINDEX_ROBOTS };
   }
-  return {
-    title: `${item.title} • KOMŞU Paylaşım İlanı`,
-    description: item.description.slice(0, 155),
-  };
+  const locationLabel = item.neighborhoodName
+    ? ` • ${item.neighborhoodName}`
+    : "";
+  return buildPageMetadata({
+    title: `${item.title}${locationLabel}`,
+    description: item.description,
+    path: `/ilan/${item.id}`,
+    type: "article",
+    // Sahibine özel duraklatılmış ilanlar asla indekslenmez.
+    noIndex: item.status === "PAUSED",
+  });
 }
 
 export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
@@ -61,8 +79,7 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
     notFound();
   }
 
-  const sessionUser = await getCurrentSessionUser();
-  const item = await getPublicItemDetailById(id, sessionUser?.id);
+  const { sessionUser, item } = await loadItemDetailForRequest(id);
   if (!item) {
     notFound();
   }

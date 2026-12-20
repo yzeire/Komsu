@@ -6,9 +6,11 @@ import { ModerationDashboard } from "@/components/moderation/moderation-dashboar
 import { Card } from "@/components/ui/card";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { listModerationReports } from "@/lib/moderation/report-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
-  title: "Topluluk Moderasyon Paneli | KOMŞU",
+  robots: NOINDEX_ROBOTS,
+  title: "Topluluk Moderasyon Paneli",
   description:
     "KOMŞU mahalle dayanışma platformu güvenlik bildirimleri ve içerik moderasyon paneli.",
 };

@@ -12,12 +12,14 @@ import {
 } from "@/lib/discovery/discovery-service";
 import { getOwnerDefaultNeighborhoodContext } from "@/lib/items/item-service";
 import { discoveryQuerySchema } from "@/lib/validations";
+import { buildPageMetadata } from "@/lib/seo/site-metadata";
 
-export const metadata: Metadata = {
-  title: "Yakın Çevreni Keşfet • KOMŞU",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Yakın Çevreni Keşfet",
   description:
     "Mahallendeki paylaşılabilir eşyaları yarıçap, kategori, doğal dil hibrit araması ve gizlilik korumalı harita üzerinden keşfet.",
-};
+  path: "/kesfet",
+});
 
 interface DiscoveryPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

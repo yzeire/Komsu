@@ -9,8 +9,10 @@ import { NeighborProfileCard } from "@/components/profile/neighbor-profile-card"
 import { SharedItemsSection } from "@/components/profile/shared-items-section";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnProfileDashboardData } from "@/lib/profile/profile-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Komşu Profilim",
   description:
     "Paylaştığınız eşyaları, ödünç geçmişinizi ve komşuluk güven rozetlerinizi yönetin.",

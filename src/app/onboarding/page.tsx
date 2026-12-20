@@ -5,8 +5,10 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { getCurrentSessionUser } from "@/lib/auth/session";
 import { getOwnProfileDashboardData } from "@/lib/profile/profile-service";
+import { NOINDEX_ROBOTS } from "@/lib/seo/site-metadata";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Mahalle Profilini Tamamla",
   description:
     "2 hızlı adımda komşu profilinizi ve ~500m gizlilik korumalı mahallenizi tanımlayın.",
