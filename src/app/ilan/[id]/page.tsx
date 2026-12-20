@@ -21,6 +21,8 @@ import { Card } from "@/components/ui/card";
 import { SafeUserText } from "@/components/ui/safe-text";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { getCurrentSessionUser } from "@/lib/auth/session";
+import { getItemBookedDateRanges } from "@/lib/borrow/borrow-service";
+import { formatTurkishDateShort } from "@/lib/borrow/calendar-utils";
 import {
   ITEM_CATEGORY_LABELS,
   ITEM_CONDITION_BADGES,
@@ -63,6 +65,7 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
   if (!item) {
     notFound();
   }
+  const bookedRanges = await getItemBookedDateRanges(item.id);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -193,7 +196,24 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
                 maxBorrowDays={item.maxBorrowDays}
                 isAuthenticated={Boolean(sessionUser)}
                 isOwner={item.isOwner}
+                bookedRanges={bookedRanges}
               />
+
+              {bookedRanges.length > 0 ? (
+                <div className="rounded-xl border border-status-warning-border bg-status-warning-bg/60 p-3 text-xs text-status-warning-fg">
+                  <p className="font-semibold">
+                    Takvimde Rezerve / Dolu Tarihler ({bookedRanges.length})
+                  </p>
+                  <ul className="mt-1 space-y-0.5">
+                    {bookedRanges.slice(0, 3).map((range) => (
+                      <li key={`${range.startDateIso}-${range.endDateIso}`}>
+                        • {formatTurkishDateShort(range.startDateIso)} –{" "}
+                        {formatTurkishDateShort(range.endDateIso)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
 
               <dl className="space-y-3 text-sm">
                 <div className="flex items-start gap-2.5">

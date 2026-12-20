@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  CalendarCheck2,
   Compass,
   HandHeart,
   Layers,
@@ -58,6 +59,19 @@ export async function SiteHeader() {
               <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>Keşfet</span>
             </Link>
+
+            {sessionUser ? (
+              <Link
+                href="/talepler"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+              >
+                <CalendarCheck2
+                  className="h-4 w-4 text-primary"
+                  aria-hidden="true"
+                />
+                <span>Taleplerim</span>
+              </Link>
+            ) : null}
 
             <Link
               href="/tasarim-sistemi"

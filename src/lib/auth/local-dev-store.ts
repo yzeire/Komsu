@@ -108,9 +108,27 @@ export interface LocalReviewSummary {
   createdAt: Date;
 }
 
+export interface LocalBorrowRequestRecord {
+  id: string;
+  itemId: string;
+  borrowerId: string;
+  lenderId: string;
+  status: BorrowRequestStatusValue;
+  startDate: Date;
+  endDate: Date;
+  requestNote: string | null;
+  responseNote: string | null;
+  handoverCodeHash: string | null;
+  handedOverAt: Date | null;
+  returnedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 interface LocalDevState {
   users: Map<string, LocalUserRecord>;
   items: Map<string, LocalSharedItemSummary>;
+  borrowRequests: Map<string, LocalBorrowRequestRecord>;
   borrowHistoryByUser: Map<string, LocalBorrowHistoryEntry[]>;
   reviewsByTargetUser: Map<string, LocalReviewSummary[]>;
 }
@@ -127,6 +145,7 @@ export function hashPasswordForLocalDev(password: string): string {
 function createInitialSeedState(): LocalDevState {
   const users = new Map<string, LocalUserRecord>();
   const items = new Map<string, LocalSharedItemSummary>();
+  const borrowRequests = new Map<string, LocalBorrowRequestRecord>();
   const borrowHistoryByUser = new Map<string, LocalBorrowHistoryEntry[]>();
   const reviewsByTargetUser = new Map<string, LocalReviewSummary[]>();
 
@@ -507,7 +526,79 @@ function createInitialSeedState(): LocalDevState {
     },
   ]);
 
-  return { users, items, borrowHistoryByUser, reviewsByTargetUser };
+  const nowSeed = new Date();
+  const futureStart = new Date(
+    Date.UTC(
+      nowSeed.getUTCFullYear(),
+      nowSeed.getUTCMonth(),
+      nowSeed.getUTCDate() + 4,
+    ),
+  );
+  const futureEnd = new Date(
+    Date.UTC(
+      nowSeed.getUTCFullYear(),
+      nowSeed.getUTCMonth(),
+      nowSeed.getUTCDate() + 6,
+    ),
+  );
+  const pendingStart = new Date(
+    Date.UTC(
+      nowSeed.getUTCFullYear(),
+      nowSeed.getUTCMonth(),
+      nowSeed.getUTCDate() + 9,
+    ),
+  );
+  const pendingEnd = new Date(
+    Date.UTC(
+      nowSeed.getUTCFullYear(),
+      nowSeed.getUTCMonth(),
+      nowSeed.getUTCDate() + 11,
+    ),
+  );
+
+  // Örnek Faz 7 ödünç talepleri (yerel geliştirme & demo akışı)
+  borrowRequests.set("eeeeeeee-1111-4111-8111-111111111111", {
+    id: "eeeeeeee-1111-4111-8111-111111111111",
+    itemId: drillItem.id,
+    borrowerId: burak.id,
+    lenderId: ayse.id,
+    status: "PENDING",
+    startDate: pendingStart,
+    endDate: pendingEnd,
+    requestNote:
+      "Merhaba Ayşe komşum, hafta sonu kitaplık montajı için matkabı 3 günlüğüne ödünç alabilir miyim?",
+    responseNote: null,
+    handoverCodeHash: null,
+    handedOverAt: null,
+    returnedAt: null,
+    createdAt: new Date(nowSeed.getTime() - 2 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 2 * 60 * 60 * 1000),
+  });
+
+  borrowRequests.set("eeeeeeee-2222-4222-8222-222222222222", {
+    id: "eeeeeeee-2222-4222-8222-222222222222",
+    itemId: tentItem.id,
+    borrowerId: ayse.id,
+    lenderId: burak.id,
+    status: "APPROVED",
+    startDate: futureStart,
+    endDate: futureEnd,
+    requestNote: "Cumartesi sabahı Şile kampı için çadırı kullanabilir miyim?",
+    responseNote: "Memnuniyetle! Cuma akşamı Moda sahil girişinde buluşabiliriz.",
+    handoverCodeHash: null,
+    handedOverAt: null,
+    returnedAt: null,
+    createdAt: new Date(nowSeed.getTime() - 24 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 18 * 60 * 60 * 1000),
+  });
+
+  return {
+    users,
+    items,
+    borrowRequests,
+    borrowHistoryByUser,
+    reviewsByTargetUser,
+  };
 }
 
 const globalForLocalStore = globalThis as unknown as {
