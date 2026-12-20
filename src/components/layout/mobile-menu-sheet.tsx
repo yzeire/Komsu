@@ -9,6 +9,7 @@ import {
   Layers,
   LogIn,
   Menu,
+  PlusCircle,
   ShieldCheck,
   UserCircle2,
   UserPlus,
@@ -43,6 +44,11 @@ export function MobileMenuSheet({
     { href: "/kvkk", label: "KVKK & Gizlilik İlkeleri", icon: ShieldCheck },
     ...(isAuthenticated
       ? [
+          {
+            href: "/ilan/ekle",
+            label: "Yeni Eşya Paylaş (AI Destekli)",
+            icon: PlusCircle,
+          },
           {
             href: profileHref,
             label: `Komşu Profilim (${displayName ?? "Profil"})`,

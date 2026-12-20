@@ -32,3 +32,9 @@ enable_signup = true
 [storage]
 enabled = true
 file_size_limit = "5MiB"
+
+[storage.buckets.item-images]
+public = true
+file_size_limit = "5MiB"
+allowed_mime_types = ["image/webp", "image/jpeg", "image/png", "image/avif"]
+
