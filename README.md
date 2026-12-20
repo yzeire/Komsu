@@ -138,6 +138,12 @@ npm run dev
 - Performans & UX — Server Components ilk yükleme, cursor-based pagination, `300ms` arama debounce ve sonuç bulunamadığında yarıçap genişletme / "İhtiyaç İlanı Aç" önerisi sunan `EmptyState`
 - `/ilan/[id]` — Optimize `next/image` çoklu görsel galerisi, komşu güven kartı, müsaitlik durumu ve hızlı ödünç/paylaşım talebi butonu
 
+## Ödünç Alma / Paylaşım Talebi ve Takvim Yönetimi (Faz 7)
+- `src/lib/borrow/state-machine.ts` & `src/lib/borrow/borrow-service.ts` — `PENDING -> APPROVED / REJECTED -> HANDED_OVER -> RETURNED / CANCELLED` durum makinesi ve her geçişte talep eden / eşya sahibi IDOR yetki doğrulaması
+- `src/lib/borrow/calendar-utils.ts` & `src/components/borrow/availability-calendar.tsx` — Tarih aralığı çakışma kontrolü, maksimum ödünç süresi denetimi ve WCAG 2.1 AA uyumlu görsel müsaitlik takvimi
+- `src/lib/borrow/handover-code.ts` — Teslim alma ve iade etme anında karşılıklı onay için tek kullanımlık 6 haneli kod üretimi, tuzlu HMAC-SHA256 özetleme ve `timingSafeEqual` doğrulama
+- `/talepler` & `src/app/actions/borrow-actions.ts` — Zod + rate limit korumalı Server Action'lar, React 19 `useOptimistic` anlık arayüz güncellemesi, hedefli `revalidatePath` ve 4 aşamalı görsel adım çubuğu (timeline)
+
 ## Kalite Kapısı Komutları
 - `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü

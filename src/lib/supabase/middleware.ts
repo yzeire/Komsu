@@ -11,6 +11,7 @@ const PROTECTED_PATH_PREFIXES = [
   "/profil",
   "/onboarding",
   "/ilan/ekle",
+  "/talepler",
 ] as const;
 const PROTECTED_DYNAMIC_PATTERNS = [/^\/ilan\/[^/]+\/duzenle(?:\/|$)/] as const;
 const AUTH_GUEST_ONLY_PATHS = ["/giris", "/kayit"] as const;

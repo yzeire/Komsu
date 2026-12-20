@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  CalendarCheck2,
   Compass,
   FileCheck2,
   Home,
@@ -50,6 +51,11 @@ export function MobileMenuSheet({
             href: "/ilan/ekle",
             label: "Yeni Eşya Paylaş (AI Destekli)",
             icon: PlusCircle,
+          },
+          {
+            href: "/talepler",
+            label: "Paylaşım Taleplerim",
+            icon: CalendarCheck2,
           },
           {
             href: profileHref,
