@@ -2,9 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { AppBottomNavigation } from "@/components/layout/bottom-navigation";
+import { FeedbackButton } from "@/components/feedback/feedback-button";
+import { TelemetryProvider } from "@/components/monitoring/telemetry-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { PwaServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
+import { publicEnv } from "@/lib/env";
 import {
   buildRootMetadata,
   SITE_THEME_COLOR_DARK,
@@ -48,10 +51,17 @@ export default function RootLayout({
             <div id="main-content" className="flex min-h-screen flex-col">
               {children}
             </div>
+            <FeedbackButton />
             <AppBottomNavigation />
           </ToastProvider>
         </ThemeProvider>
         <PwaServiceWorkerRegistrar />
+        <TelemetryProvider
+          enabled={
+            Boolean(process.env.VERCEL) &&
+            publicEnv.NEXT_PUBLIC_ENABLE_ANALYTICS
+          }
+        />
       </body>
     </html>
   );

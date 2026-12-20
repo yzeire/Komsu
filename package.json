@@ -1,6 +1,6 @@
 {
   "name": "komsu",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "KOMŞU — Yapay zekâ destekli komşuluk eşya paylaşım ve dayanışma platformu",
   "scripts": {
@@ -17,6 +17,7 @@
     "test:e2e:install": "playwright install --with-deps chromium",
     "analyze": "node scripts/analyze-bundle.mjs",
     "icons:generate": "node scripts/generate-pwa-icons.mjs",
+    "check:prod": "node scripts/check-production-readiness.mjs",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:migrate:dev": "prisma migrate dev",
@@ -33,6 +34,8 @@
     "@types/leaflet": "^1.9.23",
     "@upstash/ratelimit": "~2.0.0",
     "@upstash/redis": "^1.34.3",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "geist": "^1.3.1",
