@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Layers, ShieldCheck, UserCircle2, Users } from "lucide-react";
+import { Home, Layers, PlusCircle, UserCircle2, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface BottomNavigationBarProps {
@@ -36,16 +36,16 @@ export function BottomNavigationBar({
       isActive: pathname.startsWith("/komsu"),
     },
     {
+      href: "/ilan/ekle",
+      label: "Paylaş",
+      icon: PlusCircle,
+      isActive: pathname.startsWith("/ilan/ekle"),
+    },
+    {
       href: "/tasarim-sistemi",
       label: "Bileşenler",
       icon: Layers,
       isActive: pathname.startsWith("/tasarim-sistemi"),
-    },
-    {
-      href: "/kvkk",
-      label: "KVKK",
-      icon: ShieldCheck,
-      isActive: pathname === "/kvkk",
     },
     {
       href: profileHref,

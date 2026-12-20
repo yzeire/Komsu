@@ -3,6 +3,7 @@ import {
   HandHeart,
   Layers,
   LogOut,
+  PlusCircle,
   ShieldCheck,
   UserCircle2,
 } from "lucide-react";
@@ -75,6 +76,14 @@ export async function SiteHeader() {
 
           {sessionUser ? (
             <div className="flex items-center gap-2">
+              <Link
+                href="/ilan/ekle"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors duration-150 hover:bg-primary-hover sm:inline-flex"
+              >
+                <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Eşya Paylaş</span>
+              </Link>
+
               <Link
                 href={profileHref}
                 className="hidden min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-muted px-3.5 py-2 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 md:inline-flex"

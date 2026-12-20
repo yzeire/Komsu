@@ -126,6 +126,12 @@ npm run dev
 - `src/components/ui/` — Özelleştirilmiş `Button`, `Card`, `Input`, `Textarea`, `Badge`, `Dialog`, `Sheet`, `Toast`, `Skeleton`, `EmptyState`, `ErrorBoundary` ve `SafeUserText` bileşenleri
 - `src/components/layout/` — Masaüstü üst menü, mobil `Sheet` çekmece ve tek elle erişilebilen mobil `BottomNavigationBar` (`>= 44x44px` dokunma hedefleri)
 
+## Eşya Ekleme Akışı ve Yapay Zekâ Destekli Görsel Tanıma (Faz 5)
+- `/ilan/ekle` — 3 adımlı eşya ekleme sihirbazı (`1. Fotoğraf & AI Önerisi` -> `2. Paylaşım Koşulları` -> `3. Yaklaşık Konum & Yayınla`), istemci tarafı WebP sıkıştırma ve `localStorage` taslak koruma
+- `/api/items/upload-image` & Supabase Storage `item-images` — Sunucu tarafı MIME, boyut (`<= 5 MB`), binary magic-byte imza ve klasör sahipliği (`<owner_uuid>/...`) doğrulamalı güvenli görsel yükleme
+- `/api/ai/analyze-item` & `src/lib/ai/gemini-item-service.ts` — Google Gemini Vision (`@google/genai` `0.3.x`, kullanıcı bazlı rate limit) ile fotoğraftan otomatik Türkçe başlık, kategori, açıklama, durum ve etiket önerisi + 768 boyutlu `pgvector` embedding üretimi
+- `/ilan/[id]` & `/ilan/[id]/duzenle` — Koordinat/PII sızdırmayan herkese açık eşya detay sayfası ve IDOR korumalı ilan düzenleme, geçici olarak "Paylaşıma Kapalı" (`PAUSED`) yapma ve silme akışları
+
 ## Kalite Kapısı Komutları
 - `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü

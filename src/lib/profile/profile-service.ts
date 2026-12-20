@@ -37,6 +37,10 @@ export interface ProfileSharedItemCardData {
   sharingType: LocalSharedItemSummary["sharingType"];
   status: LocalSharedItemSummary["status"];
   maxBorrowDays: number;
+  depositNote?: string | null;
+  aiGeneratedTags?: string[];
+  primaryImageUrl?: string | null;
+  primaryImageAlt?: string | null;
   neighborhoodName: string | null;
   createdAtIso: string;
 }
@@ -357,8 +361,15 @@ export async function getOwnProfileDashboardData(
             sharingType: true,
             status: true,
             maxBorrowDays: true,
+            depositNote: true,
+            aiGeneratedTags: true,
             neighborhoodName: true,
             createdAt: true,
+            images: {
+              orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+              take: 1,
+              select: { publicUrl: true, altText: true },
+            },
           },
         },
         borrowRequestsReceived: {
@@ -482,6 +493,10 @@ export async function getOwnProfileDashboardData(
         sharingType: item.sharingType,
         status: item.status,
         maxBorrowDays: item.maxBorrowDays,
+        depositNote: item.depositNote,
+        aiGeneratedTags: item.aiGeneratedTags,
+        primaryImageUrl: item.images[0]?.publicUrl ?? null,
+        primaryImageAlt: item.images[0]?.altText ?? null,
         neighborhoodName: item.neighborhoodName,
         createdAtIso: item.createdAt.toISOString(),
       })),
@@ -520,6 +535,10 @@ export async function getOwnProfileDashboardData(
       sharingType: item.sharingType,
       status: item.status,
       maxBorrowDays: item.maxBorrowDays,
+      depositNote: item.depositNote ?? null,
+      aiGeneratedTags: item.aiGeneratedTags ?? [],
+      primaryImageUrl: item.primaryImage?.publicUrl ?? null,
+      primaryImageAlt: item.primaryImage?.altText ?? null,
       neighborhoodName: item.neighborhoodName,
       createdAtIso: item.createdAt.toISOString(),
     }));
@@ -599,7 +618,7 @@ export async function getPublicNeighborProfilePageData(
         approxRadiusMeters: true,
         createdAt: true,
         items: {
-          where: { status: { not: "ARCHIVED" } },
+          where: { status: { notIn: ["ARCHIVED", "PAUSED"] } },
           orderBy: { createdAt: "desc" },
           take: 20,
           select: {
@@ -611,8 +630,15 @@ export async function getPublicNeighborProfilePageData(
             sharingType: true,
             status: true,
             maxBorrowDays: true,
+            depositNote: true,
+            aiGeneratedTags: true,
             neighborhoodName: true,
             createdAt: true,
+            images: {
+              orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+              take: 1,
+              select: { publicUrl: true, altText: true },
+            },
           },
         },
         reviewsReceived: {
@@ -650,6 +676,10 @@ export async function getPublicNeighborProfilePageData(
         sharingType: item.sharingType,
         status: item.status,
         maxBorrowDays: item.maxBorrowDays,
+        depositNote: item.depositNote,
+        aiGeneratedTags: item.aiGeneratedTags,
+        primaryImageUrl: item.images[0]?.publicUrl ?? null,
+        primaryImageAlt: item.images[0]?.altText ?? null,
         neighborhoodName: item.neighborhoodName,
         createdAtIso: item.createdAt.toISOString(),
       })),
@@ -675,7 +705,10 @@ export async function getPublicNeighborProfilePageData(
 
   const sharedItems = Array.from(state.items.values())
     .filter(
-      (item) => item.ownerId === localUser.id && item.status !== "ARCHIVED",
+      (item) =>
+        item.ownerId === localUser.id &&
+        item.status !== "ARCHIVED" &&
+        item.status !== "PAUSED",
     )
     .map((item) => ({
       id: item.id,
@@ -686,6 +719,10 @@ export async function getPublicNeighborProfilePageData(
       sharingType: item.sharingType,
       status: item.status,
       maxBorrowDays: item.maxBorrowDays,
+      depositNote: item.depositNote ?? null,
+      aiGeneratedTags: item.aiGeneratedTags ?? [],
+      primaryImageUrl: item.primaryImage?.publicUrl ?? null,
+      primaryImageAlt: item.primaryImage?.altText ?? null,
       neighborhoodName: item.neighborhoodName,
       createdAtIso: item.createdAt.toISOString(),
     }));

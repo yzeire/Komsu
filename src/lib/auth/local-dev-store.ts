@@ -42,6 +42,17 @@ export interface LocalUserRecord {
   updatedAt: Date;
 }
 
+export interface LocalItemImageRecord {
+  id: string;
+  storagePath: string;
+  publicUrl: string;
+  altText: string;
+  mimeType: "image/webp" | "image/jpeg" | "image/png" | "image/avif";
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+}
+
 export interface LocalSharedItemSummary {
   id: string;
   ownerId: string;
@@ -52,8 +63,19 @@ export interface LocalSharedItemSummary {
   sharingType: ItemSharingTypeValue;
   status: ItemStatusValue;
   maxBorrowDays: number;
+  depositNote?: string | null;
+  aiGeneratedTags?: string[];
+  aiConfidence?: number | null;
   neighborhoodName: string | null;
+  districtName?: string | null;
+  cityName?: string | null;
+  approxLat?: number;
+  approxLng?: number;
+  approxRadiusMeters?: number;
+  embedding?: number[] | null;
+  primaryImage?: LocalItemImageRecord | null;
   createdAt: Date;
+  updatedAt?: Date;
 }
 
 export interface LocalBorrowHistoryEntry {

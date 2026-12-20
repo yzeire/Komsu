@@ -7,7 +7,12 @@ import {
   LOCAL_AUTH_COOKIE_NAME,
 } from "./cookies";
 
-const PROTECTED_PATH_PREFIXES = ["/profil", "/onboarding"] as const;
+const PROTECTED_PATH_PREFIXES = [
+  "/profil",
+  "/onboarding",
+  "/ilan/ekle",
+] as const;
+const PROTECTED_DYNAMIC_PATTERNS = [/^\/ilan\/[^/]+\/duzenle(?:\/|$)/] as const;
 const AUTH_GUEST_ONLY_PATHS = ["/giris", "/kayit"] as const;
 
 function isConfiguredSupabaseEnv(
@@ -23,9 +28,14 @@ function isConfiguredSupabaseEnv(
 }
 
 export function isProtectedPathname(pathname: string): boolean {
-  return PROTECTED_PATH_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
+  if (
+    PROTECTED_PATH_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return true;
+  }
+  return PROTECTED_DYNAMIC_PATTERNS.some((pattern) => pattern.test(pathname));
 }
 
 export function isGuestOnlyPathname(pathname: string): boolean {

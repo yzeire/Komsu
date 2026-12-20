@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  ArrowRight,
+  MapPin,
+  PlusCircle,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
 import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -62,7 +69,7 @@ export default async function HomePage() {
               Yapay Zekâ Destekli Komşuluk Dayanışması
             </p>
             <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              Faz 4 • Tasarım Sistemi &amp; Çekirdek UI Hazır
+              Faz 5 • Yapay Zekâ Destekli Eşya Paylaşımı Hazır
             </span>
           </div>
 
@@ -81,15 +88,24 @@ export default async function HomePage() {
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {sessionUser ? (
-              <Link
-                href={
-                  sessionUser.onboardingCompleted ? "/profil" : "/onboarding"
-                }
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95"
-              >
-                <span>Komşu Profilime Git</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <>
+                <Link
+                  href="/ilan/ekle"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-xs transition-opacity duration-150 hover:opacity-95"
+                >
+                  <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Fotoğrafla Eşya Paylaş</span>
+                </Link>
+                <Link
+                  href={
+                    sessionUser.onboardingCompleted ? "/profil" : "/onboarding"
+                  }
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted"
+                >
+                  <span>Komşu Profilime Git</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </>
             ) : (
               <>
                 <Link
