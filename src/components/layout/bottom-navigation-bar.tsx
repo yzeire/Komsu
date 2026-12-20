@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Layers, PlusCircle, UserCircle2, Users } from "lucide-react";
+import { Compass, Home, PlusCircle, UserCircle2, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface BottomNavigationBarProps {
@@ -30,10 +30,10 @@ export function BottomNavigationBar({
       isActive: pathname === "/",
     },
     {
-      href: "/komsu/11111111-1111-4111-8111-111111111111",
-      label: "Komşular",
-      icon: Users,
-      isActive: pathname.startsWith("/komsu"),
+      href: "/kesfet",
+      label: "Keşfet",
+      icon: Compass,
+      isActive: pathname.startsWith("/kesfet"),
     },
     {
       href: "/ilan/ekle",
@@ -42,10 +42,10 @@ export function BottomNavigationBar({
       isActive: pathname.startsWith("/ilan/ekle"),
     },
     {
-      href: "/tasarim-sistemi",
-      label: "Bileşenler",
-      icon: Layers,
-      isActive: pathname.startsWith("/tasarim-sistemi"),
+      href: "/komsu/11111111-1111-4111-8111-111111111111",
+      label: "Komşular",
+      icon: Users,
+      isActive: pathname.startsWith("/komsu"),
     },
     {
       href: profileHref,

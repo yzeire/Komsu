@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Compass,
   MapPin,
   PlusCircle,
   ShieldCheck,
@@ -69,7 +70,7 @@ export default async function HomePage() {
               Yapay Zekâ Destekli Komşuluk Dayanışması
             </p>
             <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              Faz 5 • Yapay Zekâ Destekli Eşya Paylaşımı Hazır
+              Faz 6 • Konum Bazlı Keşif, Harita ve Hibrit Arama Hazır
             </span>
           </div>
 
@@ -123,6 +124,14 @@ export default async function HomePage() {
                 </Link>
               </>
             )}
+
+            <Link
+              href="/kesfet"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/40 bg-surface px-4 py-3 text-sm font-semibold text-primary transition-colors duration-150 hover:bg-surface-muted"
+            >
+              <Compass className="h-4 w-4" aria-hidden="true" />
+              <span>Yakın Çevreni Keşfet</span>
+            </Link>
 
             <Link
               href="/komsu/11111111-1111-4111-8111-111111111111"

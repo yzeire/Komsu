@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Clock,
+  Compass,
   MapPin,
-  PackageOpen,
   ShieldCheck,
   Sparkles,
   Tag,
   UserCircle2,
 } from "lucide-react";
+import { ItemImageGallery } from "@/components/items/item-image-gallery";
 import { ItemOwnerControls } from "@/components/items/item-owner-controls";
+import { ItemQuickRequestButton } from "@/components/items/item-quick-request-button";
 import { SiteHeader } from "@/components/layout/site-header";
 import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
 import { Button } from "@/components/ui/button";
@@ -69,14 +70,22 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
 
       <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={item.isOwner ? "/profil" : `/komsu/${item.owner.id}`}>
-              <ArrowLeft aria-hidden="true" />
-              <span>
-                {item.isOwner ? "Profilime Dön" : "Komşu Profiline Dön"}
-              </span>
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/kesfet">
+                <Compass aria-hidden="true" />
+                <span>Keşfe Dön</span>
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href={item.isOwner ? "/profil" : `/komsu/${item.owner.id}`}>
+                <ArrowLeft aria-hidden="true" />
+                <span>
+                  {item.isOwner ? "Profilime Dön" : "Komşu Profiline Dön"}
+                </span>
+              </Link>
+            </Button>
+          </div>
 
           {item.isOwner ? (
             <ItemOwnerControls
@@ -103,33 +112,7 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
 
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            <Card className="overflow-hidden p-0">
-              {item.primaryImage ? (
-                <div className="relative aspect-[4/3] w-full bg-surface-muted">
-                  <Image
-                    src={item.primaryImage.publicUrl}
-                    alt={item.primaryImage.altText}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 600px"
-                    unoptimized={item.primaryImage.publicUrl.startsWith(
-                      "data:",
-                    )}
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-surface-muted text-muted-foreground">
-                  <PackageOpen
-                    className="h-10 w-10 text-primary"
-                    aria-hidden="true"
-                  />
-                  <span className="text-xs font-medium">
-                    {ITEM_CATEGORY_LABELS[item.category]}
-                  </span>
-                </div>
-              )}
-            </Card>
+            <ItemImageGallery images={item.images} category={item.category} />
 
             <Card className="space-y-4 p-6">
               <div className="flex flex-wrap items-center gap-2">
@@ -194,9 +177,23 @@ export default async function ItemDetailPage({ params }: ItemDetailPageProps) {
 
           <div className="space-y-6 lg:col-span-5">
             <Card className="space-y-4 p-6">
-              <h2 className="text-base font-bold text-foreground">
-                Paylaşım &amp; Teslim Bilgileri
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-foreground">
+                  Müsaitlik &amp; Teslim Bilgileri
+                </h2>
+                <StatusBadge meta={ITEM_STATUS_BADGES[item.status]} />
+              </div>
+
+              <ItemQuickRequestButton
+                itemId={item.id}
+                itemTitle={item.title}
+                ownerDisplayName={item.owner.displayName}
+                status={item.status}
+                sharingType={item.sharingType}
+                maxBorrowDays={item.maxBorrowDays}
+                isAuthenticated={Boolean(sessionUser)}
+                isOwner={item.isOwner}
+              />
 
               <dl className="space-y-3 text-sm">
                 <div className="flex items-start gap-2.5">

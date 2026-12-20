@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Compass,
   HandHeart,
   Layers,
   LogOut,
@@ -50,6 +51,14 @@ export async function SiteHeader() {
             aria-label="Masaüstü birincil gezinme"
             className="hidden items-center gap-1 md:flex"
           >
+            <Link
+              href="/kesfet"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+            >
+              <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>Keşfet</span>
+            </Link>
+
             <Link
               href="/tasarim-sistemi"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-foreground"

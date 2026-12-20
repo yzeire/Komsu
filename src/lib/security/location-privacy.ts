@@ -220,3 +220,49 @@ export function formatPublicNeighborhoodLabel(location: {
 
   return `${parts.join(", ")} • ~${radius}m gizlilik korumalı`;
 }
+
+const EARTH_RADIUS_METERS = 6_371_000;
+
+/**
+ * İki yaklaşık mahalle noktası arasındaki büyük daire (Haversine) mesafesini metre cinsinden hesaplar.
+ */
+export function calculateHaversineDistanceMeters(
+  from: Coordinates,
+  to: Coordinates,
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(to.lat - from.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const lat1 = toRad(from.lat);
+  const lat2 = toRad(to.lat);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return Math.round(EARTH_RADIUS_METERS * c);
+}
+
+/**
+ * Konum üçgenlemesini (triangulation) önlemek için mesafeyi 100m / 0.1km
+ * kademelerine yuvarlayarak kullanıcı dostu Türkçe mesafe etiketi üretir.
+ */
+export function roundDistanceForPrivacy(distanceMeters: number): number {
+  if (!Number.isFinite(distanceMeters) || distanceMeters <= 0) {
+    return 100;
+  }
+  if (distanceMeters < 1000) {
+    return Math.max(100, Math.round(distanceMeters / 100) * 100);
+  }
+  return Math.round(distanceMeters / 100) * 100;
+}
+
+export function formatApproximateDistanceLabel(distanceMeters: number): string {
+  const rounded = roundDistanceForPrivacy(distanceMeters);
+  if (rounded < 1000) {
+    return `~${rounded} m`;
+  }
+  const km = (rounded / 1000).toFixed(1).replace(".", ",");
+  return `~${km} km`;
+}

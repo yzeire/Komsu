@@ -63,6 +63,7 @@ export interface PublicItemDetailView {
   approxRadiusMeters: number;
   neighborhoodLabel: string;
   primaryImage: PublicItemImageView | null;
+  images: PublicItemImageView[];
   owner: PublicNeighborProfile;
   isOwner: boolean;
   createdAtIso: string;
@@ -832,7 +833,7 @@ export async function getPublicItemDetailById(
         updatedAt: true,
         images: {
           orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
-          take: 1,
+          take: 8,
           select: {
             id: true,
             publicUrl: true,
@@ -899,6 +900,7 @@ export async function getPublicItemDetailById(
         approxRadiusMeters: item.approxRadiusMeters,
       }),
       primaryImage: item.images[0] ?? null,
+      images: item.images,
       owner: sanitizePublicNeighborProfile(item.owner),
       isOwner,
       createdAtIso: item.createdAt.toISOString(),
@@ -964,6 +966,18 @@ export async function getPublicItemDetailById(
           height: localItem.primaryImage.height,
         }
       : null,
+    images: localItem.primaryImage
+      ? [
+          {
+            id: localItem.primaryImage.id,
+            publicUrl: localItem.primaryImage.publicUrl,
+            altText: localItem.primaryImage.altText,
+            mimeType: localItem.primaryImage.mimeType,
+            width: localItem.primaryImage.width,
+            height: localItem.primaryImage.height,
+          },
+        ]
+      : [],
     owner: sanitizePublicNeighborProfile(ownerRecord),
     isOwner,
     createdAtIso: localItem.createdAt.toISOString(),

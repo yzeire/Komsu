@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Compass,
   FileCheck2,
   Home,
   Layers,
@@ -40,6 +41,7 @@ export function MobileMenuSheet({
 
   const links = [
     { href: "/", label: "Ana Sayfa", icon: Home },
+    { href: "/kesfet", label: "Yakın Çevreni Keşfet", icon: Compass },
     { href: "/tasarim-sistemi", label: "Tasarım Sistemi", icon: Layers },
     { href: "/kvkk", label: "KVKK & Gizlilik İlkeleri", icon: ShieldCheck },
     ...(isAuthenticated

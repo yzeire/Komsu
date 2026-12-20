@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import { buildDeterministicSemanticVector768 } from "@/lib/ai/gemini-item-service";
 import {
   blurCoordinates,
   DEFAULT_PRIVACY_RADIUS_METERS,
@@ -116,6 +117,8 @@ interface LocalDevState {
 
 const DEMO_USER_AYSE_ID = "11111111-1111-4111-8111-111111111111";
 const DEMO_USER_BURAK_ID = "22222222-2222-4222-8222-222222222222";
+const DEMO_USER_SELIN_ID = "33333333-3333-4333-8333-333333333333";
+const DEMO_USER_KEREM_ID = "44444444-4444-4444-8444-444444444444";
 
 export function hashPasswordForLocalDev(password: string): string {
   return createHash("sha256").update(`komsu-local:${password}`).digest("hex");
@@ -133,6 +136,14 @@ function createInitialSeedState(): LocalDevState {
   );
   const modaBlurred = blurCoordinates(
     { lat: 40.9834, lng: 29.0285 },
+    DEFAULT_PRIVACY_RADIUS_METERS,
+  );
+  const rasimpasaBlurred = blurCoordinates(
+    { lat: 40.9951, lng: 29.0309 },
+    DEFAULT_PRIVACY_RADIUS_METERS,
+  );
+  const abbasagaBlurred = blurCoordinates(
+    { lat: 41.0468, lng: 29.0056 },
     DEFAULT_PRIVACY_RADIUS_METERS,
   );
 
@@ -195,6 +206,65 @@ function createInitialSeedState(): LocalDevState {
   users.set(ayse.id, ayse);
   users.set(burak.id, burak);
 
+  const selin: LocalUserRecord = {
+    id: DEMO_USER_SELIN_ID,
+    email: "selin@komsu.local",
+    passwordHash: hashPasswordForLocalDev("Komsu2026!"),
+    fullName: "Selin Arslan",
+    displayName: "Selin A.",
+    avatarUrl: null,
+    bio: "Rasimpaşa'da kitap, kamp matı ve küçük mutfak aletlerimi komşularla paylaşıyorum.",
+    verificationLevel: "NEIGHBORHOOD_VERIFIED",
+    trustScore: 4.9,
+    completedSharesCount: 9,
+    avgResponseMinutes: 18,
+    neighborhoodName: "Rasimpaşa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: rasimpasaBlurred.approxLat,
+    approxLng: rasimpasaBlurred.approxLng,
+    approxRadiusMeters: rasimpasaBlurred.approxRadiusMeters,
+    emailVerifiedAt: new Date("2026-09-20T10:00:00Z"),
+    onboardingCompletedAt: new Date("2026-09-20T10:15:00Z"),
+    kvkkAcceptedAt: new Date("2026-09-20T09:50:00Z"),
+    explicitConsentAt: new Date("2026-09-20T09:50:00Z"),
+    kvkkPolicyVersion: CURRENT_KVKK_POLICY_VERSION,
+    emailVerificationToken: null,
+    createdAt: new Date("2026-09-20T09:50:00Z"),
+    updatedAt: new Date("2026-12-08T10:00:00Z"),
+  };
+
+  const kerem: LocalUserRecord = {
+    id: DEMO_USER_KEREM_ID,
+    email: "kerem@komsu.local",
+    passwordHash: hashPasswordForLocalDev("Komsu2026!"),
+    fullName: "Kerem Demir",
+    displayName: "Kerem D.",
+    avatarUrl: null,
+    bio: "Beşiktaş Abbasağa'da film geceleri için projektör ve doğa sporları ekipmanlarımı ödünç veriyorum.",
+    verificationLevel: "PHONE_VERIFIED",
+    trustScore: 4.85,
+    completedSharesCount: 6,
+    avgResponseMinutes: 25,
+    neighborhoodName: "Abbasağa",
+    districtName: "Beşiktaş",
+    cityName: "İstanbul",
+    approxLat: abbasagaBlurred.approxLat,
+    approxLng: abbasagaBlurred.approxLng,
+    approxRadiusMeters: abbasagaBlurred.approxRadiusMeters,
+    emailVerifiedAt: new Date("2026-10-18T12:00:00Z"),
+    onboardingCompletedAt: new Date("2026-10-18T12:10:00Z"),
+    kvkkAcceptedAt: new Date("2026-10-18T11:55:00Z"),
+    explicitConsentAt: new Date("2026-10-18T11:55:00Z"),
+    kvkkPolicyVersion: CURRENT_KVKK_POLICY_VERSION,
+    emailVerificationToken: null,
+    createdAt: new Date("2026-10-18T11:55:00Z"),
+    updatedAt: new Date("2026-12-10T11:00:00Z"),
+  };
+
+  users.set(selin.id, selin);
+  users.set(kerem.id, kerem);
+
   const drillItem: LocalSharedItemSummary = {
     id: "aaaaaaaa-1111-4111-8111-111111111111",
     ownerId: ayse.id,
@@ -206,7 +276,16 @@ function createInitialSeedState(): LocalDevState {
     sharingType: "BORROW",
     status: "AVAILABLE",
     maxBorrowDays: 5,
+    aiGeneratedTags: ["matkap", "tamirat", "el-aleti", "montaj"],
     neighborhoodName: "Caferağa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: caferagaBlurred.approxLat,
+    approxLng: caferagaBlurred.approxLng,
+    approxRadiusMeters: caferagaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "Bosch Darbeli Matkap ve Uç Seti Duvar ahşap metal uçlarıyla çantalı darbeli matkap raf perde montajı tamirat el-aleti",
+    ),
     createdAt: new Date("2026-10-12T09:30:00Z"),
   };
 
@@ -221,7 +300,16 @@ function createInitialSeedState(): LocalDevState {
     sharingType: "BORROW",
     status: "BORROWED",
     maxBorrowDays: 3,
+    aiGeneratedTags: ["merdiven", "tamirat", "ev-bakimi", "katlanir"],
     neighborhoodName: "Caferağa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: caferagaBlurred.approxLat,
+    approxLng: caferagaBlurred.approxLng,
+    approxRadiusMeters: caferagaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "4 Basamaklı Katlanır Ev Merdiveni alüminyum kaymaz basamaklı merdiven perde asma boya işleri tamirat",
+    ),
     createdAt: new Date("2026-11-03T11:15:00Z"),
   };
 
@@ -229,19 +317,129 @@ function createInitialSeedState(): LocalDevState {
     id: "bbbbbbbb-1111-4111-8111-111111111111",
     ownerId: burak.id,
     title: "3 Kişilik Su Geçirmez Kamp Çadırı",
-    description: "Kurulumu kolay, çift tenteli bahar/yaz kamp çadırı.",
+    description:
+      "Kurulumu kolay, çift tenteli hafta sonu doğa yürüyüşleri ve bahar/yaz kampı için su geçirmez kamp çadırı.",
     category: "CAMPING",
     condition: "LIKE_NEW",
     sharingType: "BORROW",
     status: "AVAILABLE",
     maxBorrowDays: 7,
+    aiGeneratedTags: ["kamp", "çadır", "hafta-sonu", "doga", "outdoor"],
     neighborhoodName: "Moda",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: modaBlurred.approxLat,
+    approxLng: modaBlurred.approxLng,
+    approxRadiusMeters: modaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "3 Kişilik Su Geçirmez Kamp Çadırı hafta sonu kamp için çadır doğa yürüyüşü outdoor çift tenteli",
+    ),
     createdAt: new Date("2026-11-10T17:00:00Z"),
+  };
+
+  const campMatItem: LocalSharedItemSummary = {
+    id: "bbbbbbbb-2222-4222-8222-222222222222",
+    ownerId: selin.id,
+    title: "Isı Yalıtımlı Katlanır Kamp Matı ve Uyku Tulumu",
+    description:
+      "Hafta sonu kampı ve çadır konaklaması için hafif, su geçirmez alüminyum tabanlı kamp matı ve 3 mevsim uyku tulumu.",
+    category: "CAMPING",
+    condition: "LIKE_NEW",
+    sharingType: "BORROW",
+    status: "AVAILABLE",
+    maxBorrowDays: 5,
+    aiGeneratedTags: ["kamp", "mat", "uyku-tulumu", "çadır", "hafta-sonu"],
+    neighborhoodName: "Rasimpaşa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: rasimpasaBlurred.approxLat,
+    approxLng: rasimpasaBlurred.approxLng,
+    approxRadiusMeters: rasimpasaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "Isı Yalıtımlı Katlanır Kamp Matı ve Uyku Tulumu hafta sonu kamp için mat ve çadır konaklama doğa",
+    ),
+    createdAt: new Date("2026-11-18T14:20:00Z"),
+  };
+
+  const coffeeItem: LocalSharedItemSummary = {
+    id: "bbbbbbbb-3333-4333-8333-333333333333",
+    ownerId: selin.id,
+    title: "Filtre Kahve Makinesi ve French Press Seti",
+    description:
+      "Kalabalık misafirler veya ev toplantıları için 10 fincan kapasiteli filtre kahve makinesi ve cam french press.",
+    category: "KITCHEN",
+    condition: "GOOD",
+    sharingType: "BORROW",
+    status: "AVAILABLE",
+    maxBorrowDays: 4,
+    aiGeneratedTags: ["kahve", "mutfak", "filtre-kahve", "misafir"],
+    neighborhoodName: "Rasimpaşa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: rasimpasaBlurred.approxLat,
+    approxLng: rasimpasaBlurred.approxLng,
+    approxRadiusMeters: rasimpasaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "Filtre Kahve Makinesi ve French Press Seti mutfak kahve misafir toplantı ikram",
+    ),
+    createdAt: new Date("2026-11-24T09:00:00Z"),
+  };
+
+  const gardenItem: LocalSharedItemSummary = {
+    id: "bbbbbbbb-4444-4444-8444-444444444444",
+    ownerId: selin.id,
+    title: "Balkon Saksı Değişimi ve Budama Makası Seti",
+    description:
+      "Çiçek bakımı, saksı toprağı yenileme ve küçük dalları budama için paslanmaz çelik bahçe el aletleri seti.",
+    category: "GARDEN",
+    condition: "GOOD",
+    sharingType: "BOTH",
+    status: "AVAILABLE",
+    maxBorrowDays: 7,
+    aiGeneratedTags: ["bahçe", "balkon", "budama", "bitki"],
+    neighborhoodName: "Rasimpaşa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: rasimpasaBlurred.approxLat,
+    approxLng: rasimpasaBlurred.approxLng,
+    approxRadiusMeters: rasimpasaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "Balkon Saksı Değişimi ve Budama Makası Seti bahçe balkon bitki çiçek bakımı budama",
+    ),
+    createdAt: new Date("2026-12-01T13:45:00Z"),
+  };
+
+  const projectorItem: LocalSharedItemSummary = {
+    id: "bbbbbbbb-5555-4555-8555-555555555555",
+    ownerId: kerem.id,
+    title: "Taşınabilir Mini HD Projeksiyon Cihazı",
+    description:
+      "Açık hava sineması, sunumlar veya arkadaş buluşmaları için HDMI ve kablosuz bağlantılı taşınabilir projeksiyon.",
+    category: "ELECTRONICS",
+    condition: "LIKE_NEW",
+    sharingType: "BORROW",
+    status: "AVAILABLE",
+    maxBorrowDays: 3,
+    aiGeneratedTags: ["projeksiyon", "sinema", "elektronik", "sunum"],
+    neighborhoodName: "Abbasağa",
+    districtName: "Beşiktaş",
+    cityName: "İstanbul",
+    approxLat: abbasagaBlurred.approxLat,
+    approxLng: abbasagaBlurred.approxLng,
+    approxRadiusMeters: abbasagaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      "Taşınabilir Mini HD Projeksiyon Cihazı sinema film gecesi sunum elektronik HDMI",
+    ),
+    createdAt: new Date("2026-12-05T18:10:00Z"),
   };
 
   items.set(drillItem.id, drillItem);
   items.set(ladderItem.id, ladderItem);
   items.set(tentItem.id, tentItem);
+  items.set(campMatItem.id, campMatItem);
+  items.set(coffeeItem.id, coffeeItem);
+  items.set(gardenItem.id, gardenItem);
+  items.set(projectorItem.id, projectorItem);
 
   borrowHistoryByUser.set(ayse.id, [
     {
