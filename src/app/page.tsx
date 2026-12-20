@@ -3,11 +3,14 @@ import {
   ArrowRight,
   Compass,
   MapPin,
+  Megaphone,
   PlusCircle,
   ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
+import { RecommendedItemsStrip } from "@/components/home/recommended-items-strip";
+import { SustainabilityImpactCard } from "@/components/home/sustainability-impact-card";
 import { SiteHeader } from "@/components/layout/site-header";
 import { TrustBadgePill } from "@/components/profile/trust-badge-pill";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -18,6 +21,9 @@ import {
   ITEM_STATUS_BADGES,
   NEED_URGENCY_BADGES,
 } from "@/lib/constants/status-badges";
+import { getOwnerDefaultNeighborhoodContext } from "@/lib/items/item-service";
+import { getPersonalizedNearbyRecommendations } from "@/lib/recommendations/recommendation-service";
+import { getSustainabilityImpactSummary } from "@/lib/sustainability/impact-service";
 import { computeNeighborTrustBadges } from "@/lib/trust/trust-badges";
 
 const pillars = [
@@ -57,6 +63,24 @@ const sampleStatusBadges = [
 
 export default async function HomePage() {
   const sessionUser = await getCurrentSessionUser();
+  const ownerCtx = sessionUser
+    ? await getOwnerDefaultNeighborhoodContext(sessionUser)
+    : null;
+
+  const [recommendations, sustainabilityImpact] = await Promise.all([
+    getPersonalizedNearbyRecommendations({
+      userId: sessionUser?.id ?? null,
+      center: ownerCtx
+        ? { lat: ownerCtx.approxLat, lng: ownerCtx.approxLng }
+        : null,
+      limit: 6,
+    }),
+    getSustainabilityImpactSummary({
+      userId: sessionUser?.id ?? null,
+      neighborhoodName: ownerCtx?.neighborhoodName ?? null,
+      districtName: ownerCtx?.districtName ?? null,
+    }),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -70,7 +94,7 @@ export default async function HomePage() {
               Yapay Zekâ Destekli Komşuluk Dayanışması
             </p>
             <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              Faz 6 • Konum Bazlı Keşif, Harita ve Hibrit Arama Hazır
+              Faz 9 • AI Akıllı Eşleştirme, İhtiyaç Panosu ve Etki Sayacı Hazır
             </span>
           </div>
 
@@ -134,6 +158,14 @@ export default async function HomePage() {
             </Link>
 
             <Link
+              href="/ihtiyaclar"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 hover:bg-surface-muted"
+            >
+              <Megaphone className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>İhtiyacım Var Panosu</span>
+            </Link>
+
+            <Link
               href="/komsu/11111111-1111-4111-8111-111111111111"
               className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm font-medium text-foreground transition-colors duration-150 hover:border-primary/50"
             >
@@ -159,6 +191,13 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        <RecommendedItemsStrip recommendations={recommendations} />
+
+        <SustainabilityImpactCard
+          impact={sustainabilityImpact}
+          isAuthenticated={Boolean(sessionUser)}
+        />
 
         <section
           aria-label="Temel özellikler"

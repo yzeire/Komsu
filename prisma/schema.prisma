@@ -120,6 +120,8 @@ enum NotificationType {
   RETURN_CONFIRMED
   RETURN_REMINDER
   NEW_MESSAGE
+  NEED_MATCH_SUGGESTION
+  NEED_OFFER_RECEIVED
 
   @@map("notification_type")
 }
@@ -159,6 +161,7 @@ model User {
   reviewsWritten         Review[]        @relation("AuthorReviews")
   reviewsReceived        Review[]        @relation("TargetUserReviews")
   needRequests           NeedRequest[]
+  needOffers             NeedOffer[]
   reportsFiled           Report[]        @relation("ReporterReports")
   reportsReceived        Report[]        @relation("ReportedUserReports")
   notifications          Notification[]
@@ -192,6 +195,7 @@ model Item {
   owner          User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   images         ItemImage[]
   borrowRequests BorrowRequest[]
+  needOffers     NeedOffer[]
   reports        Report[]
 
   @@index([status, category, createdAt(sort: Desc), id(sort: Desc)], map: "idx_items_discovery_cursor")
@@ -306,11 +310,30 @@ model NeedRequest {
   createdAt          DateTime                              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime                              @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  requester User @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  requester User        @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  offers    NeedOffer[]
 
   @@index([status, urgency, createdAt(sort: Desc), id(sort: Desc)], map: "idx_need_requests_feed_cursor")
   @@index([requesterId, createdAt(sort: Desc)], map: "idx_need_requests_requester")
   @@map("need_requests")
+}
+
+model NeedOffer {
+  id            String   @id @default(uuid()) @db.Uuid
+  needRequestId String   @map("need_request_id") @db.Uuid
+  helperId      String   @map("helper_id") @db.Uuid
+  itemId        String?  @map("item_id") @db.Uuid
+  message       String?  @db.VarChar(500)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  needRequest NeedRequest @relation(fields: [needRequestId], references: [id], onDelete: Cascade)
+  helper      User        @relation(fields: [helperId], references: [id], onDelete: Cascade)
+  item        Item?       @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  @@unique([needRequestId, helperId], map: "uq_need_offers_need_helper")
+  @@index([needRequestId, createdAt(sort: Desc)], map: "idx_need_offers_need")
+  @@index([helperId, createdAt(sort: Desc)], map: "idx_need_offers_helper")
+  @@map("need_offers")
 }
 
 model Report {

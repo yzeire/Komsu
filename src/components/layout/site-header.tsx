@@ -5,6 +5,7 @@ import {
   HandHeart,
   Layers,
   LogOut,
+  Megaphone,
   MessageCircle,
   PlusCircle,
   ShieldCheck,
@@ -69,6 +70,14 @@ export async function SiteHeader() {
             >
               <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
               <span>Keşfet</span>
+            </Link>
+
+            <Link
+              href="/ihtiyaclar"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+            >
+              <Megaphone className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>İhtiyaçlar</span>
             </Link>
 
             {sessionUser ? (

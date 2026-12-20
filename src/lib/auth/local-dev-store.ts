@@ -12,6 +12,8 @@ import type {
   ItemConditionValue,
   ItemSharingTypeValue,
   ItemStatusValue,
+  NeedRequestStatusValue,
+  NeedUrgencyValue,
   NotificationTypeValue,
   VerificationLevelValue,
 } from "@/lib/validations/enums";
@@ -150,12 +152,45 @@ export interface LocalNotificationRecord {
   createdAt: Date;
 }
 
+export interface LocalNeedRequestRecord {
+  id: string;
+  requesterId: string;
+  title: string;
+  description: string;
+  category: ItemCategoryValue;
+  urgency: NeedUrgencyValue;
+  status: NeedRequestStatusValue;
+  neededFrom: Date | null;
+  neededUntil: Date | null;
+  neighborhoodName: string | null;
+  districtName: string | null;
+  cityName: string | null;
+  approxLat: number;
+  approxLng: number;
+  approxRadiusMeters: number;
+  embedding: number[];
+  expiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface LocalNeedOfferRecord {
+  id: string;
+  needRequestId: string;
+  helperId: string;
+  itemId: string | null;
+  message: string | null;
+  createdAt: Date;
+}
+
 interface LocalDevState {
   users: Map<string, LocalUserRecord>;
   items: Map<string, LocalSharedItemSummary>;
   borrowRequests: Map<string, LocalBorrowRequestRecord>;
   messages: Map<string, LocalMessageRecord>;
   notifications: Map<string, LocalNotificationRecord>;
+  needRequests: Map<string, LocalNeedRequestRecord>;
+  needOffers: Map<string, LocalNeedOfferRecord>;
   borrowHistoryByUser: Map<string, LocalBorrowHistoryEntry[]>;
   reviewsByTargetUser: Map<string, LocalReviewSummary[]>;
 }
@@ -175,6 +210,8 @@ function createInitialSeedState(): LocalDevState {
   const borrowRequests = new Map<string, LocalBorrowRequestRecord>();
   const messages = new Map<string, LocalMessageRecord>();
   const notifications = new Map<string, LocalNotificationRecord>();
+  const needRequests = new Map<string, LocalNeedRequestRecord>();
+  const needOffers = new Map<string, LocalNeedOfferRecord>();
   const borrowHistoryByUser = new Map<string, LocalBorrowHistoryEntry[]>();
   const reviewsByTargetUser = new Map<string, LocalReviewSummary[]>();
 
@@ -672,12 +709,95 @@ function createInitialSeedState(): LocalDevState {
     createdAt: new Date(nowSeed.getTime() - 16 * 60 * 60 * 1000),
   });
 
+  const seedNeed1Title = "Bu hafta sonu kitaplık montajı için matkap lazım";
+  const seedNeed1Desc =
+    "Cumartesi öğleden sonra 2 duvar rafı ve kitaplık sabitleyeceğim. 1 günlüğüne darbeli matkap ve 6mm duvar ucu ödünç verebilecek komşu var mı?";
+  needRequests.set("77777777-1111-4111-8111-111111111111", {
+    id: "77777777-1111-4111-8111-111111111111",
+    requesterId: DEMO_USER_SELIN_ID,
+    title: seedNeed1Title,
+    description: seedNeed1Desc,
+    category: "TOOLS",
+    urgency: "HIGH",
+    status: "OPEN",
+    neededFrom: new Date(nowSeed.getTime() + 24 * 60 * 60 * 1000),
+    neededUntil: new Date(nowSeed.getTime() + 48 * 60 * 60 * 1000),
+    neighborhoodName: "Rasimpaşa",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: rasimpasaBlurred.approxLat,
+    approxLng: rasimpasaBlurred.approxLng,
+    approxRadiusMeters: rasimpasaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      `${seedNeed1Title} TOOLS Tamirat & El Aletleri ${seedNeed1Desc}`,
+    ),
+    expiresAt: new Date(nowSeed.getTime() + 7 * 24 * 60 * 60 * 1000),
+    createdAt: new Date(nowSeed.getTime() - 3 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 3 * 60 * 60 * 1000),
+  });
+
+  const seedNeed2Title = "Perde asmak için 4-5 basamaklı katlanır merdiven";
+  const seedNeed2Desc =
+    "Salon perdelerini yıkayıp tekrar takacağım, birkaç saatliğine güvenli bir ev merdiveni ödünç alabilir miyim?";
+  needRequests.set("77777777-2222-4222-8222-222222222222", {
+    id: "77777777-2222-4222-8222-222222222222",
+    requesterId: DEMO_USER_BURAK_ID,
+    title: seedNeed2Title,
+    description: seedNeed2Desc,
+    category: "TOOLS",
+    urgency: "MEDIUM",
+    status: "OPEN",
+    neededFrom: new Date(nowSeed.getTime() + 2 * 24 * 60 * 60 * 1000),
+    neededUntil: new Date(nowSeed.getTime() + 3 * 24 * 60 * 60 * 1000),
+    neighborhoodName: "Moda",
+    districtName: "Kadıköy",
+    cityName: "İstanbul",
+    approxLat: modaBlurred.approxLat,
+    approxLng: modaBlurred.approxLng,
+    approxRadiusMeters: modaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      `${seedNeed2Title} TOOLS Tamirat & El Aletleri ${seedNeed2Desc}`,
+    ),
+    expiresAt: new Date(nowSeed.getTime() + 7 * 24 * 60 * 60 * 1000),
+    createdAt: new Date(nowSeed.getTime() - 8 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 8 * 60 * 60 * 1000),
+  });
+
+  const seedNeed3Title = "Film gecesi için taşınabilir projektör arıyorum";
+  const seedNeed3Desc =
+    "Pazar akşamı terasta küçük bir belgesel gösterimi yapacağız. HDMI girişli projektörünü 1 gece paylaşabilecek Beşiktaşlı komşumuz var mı?";
+  needRequests.set("77777777-3333-4333-8333-333333333333", {
+    id: "77777777-3333-4333-8333-333333333333",
+    requesterId: DEMO_USER_KEREM_ID,
+    title: seedNeed3Title,
+    description: seedNeed3Desc,
+    category: "ELECTRONICS",
+    urgency: "LOW",
+    status: "OPEN",
+    neededFrom: new Date(nowSeed.getTime() + 4 * 24 * 60 * 60 * 1000),
+    neededUntil: new Date(nowSeed.getTime() + 5 * 24 * 60 * 60 * 1000),
+    neighborhoodName: "Abbasağa",
+    districtName: "Beşiktaş",
+    cityName: "İstanbul",
+    approxLat: abbasagaBlurred.approxLat,
+    approxLng: abbasagaBlurred.approxLng,
+    approxRadiusMeters: abbasagaBlurred.approxRadiusMeters,
+    embedding: buildDeterministicSemanticVector768(
+      `${seedNeed3Title} ELECTRONICS Elektronik ${seedNeed3Desc}`,
+    ),
+    expiresAt: new Date(nowSeed.getTime() + 10 * 24 * 60 * 60 * 1000),
+    createdAt: new Date(nowSeed.getTime() - 12 * 60 * 60 * 1000),
+    updatedAt: new Date(nowSeed.getTime() - 12 * 60 * 60 * 1000),
+  });
+
   return {
     users,
     items,
     borrowRequests,
     messages,
     notifications,
+    needRequests,
+    needOffers,
     borrowHistoryByUser,
     reviewsByTargetUser,
   };

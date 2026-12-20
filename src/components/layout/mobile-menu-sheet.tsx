@@ -10,6 +10,7 @@ import {
   Home,
   Layers,
   LogIn,
+  Megaphone,
   Menu,
   MessageCircle,
   PlusCircle,
@@ -44,6 +45,11 @@ export function MobileMenuSheet({
   const links = [
     { href: "/", label: "Ana Sayfa", icon: Home },
     { href: "/kesfet", label: "Yakın Çevreni Keşfet", icon: Compass },
+    {
+      href: "/ihtiyaclar",
+      label: "İhtiyaç Panosu (İhtiyacım Var)",
+      icon: Megaphone,
+    },
     { href: "/tasarim-sistemi", label: "Tasarım Sistemi", icon: Layers },
     { href: "/kvkk", label: "KVKK & Gizlilik İlkeleri", icon: ShieldCheck },
     ...(isAuthenticated
