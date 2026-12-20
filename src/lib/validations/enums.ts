@@ -86,6 +86,8 @@ export const NOTIFICATION_TYPES = [
   "RETURN_CONFIRMED",
   "RETURN_REMINDER",
   "NEW_MESSAGE",
+  "NEED_MATCH_SUGGESTION",
+  "NEED_OFFER_RECEIVED",
 ] as const;
 export type NotificationTypeValue = (typeof NOTIFICATION_TYPES)[number];
 

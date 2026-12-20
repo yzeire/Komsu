@@ -8,8 +8,10 @@ import {
   CheckCheck,
   CheckCircle2,
   Clock,
+  HandHeart,
   MessageCircle,
   ShieldCheck,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import {
@@ -93,6 +95,20 @@ function NotificationTypeIcon({ type }: { type: NotificationTypeValue }) {
       return (
         <Clock
           className="h-4 w-4 text-status-warning-fg"
+          aria-hidden="true"
+        />
+      );
+    case "NEED_MATCH_SUGGESTION":
+      return (
+        <Sparkles
+          className="h-4 w-4 text-primary"
+          aria-hidden="true"
+        />
+      );
+    case "NEED_OFFER_RECEIVED":
+      return (
+        <HandHeart
+          className="h-4 w-4 text-status-success-fg"
           aria-hidden="true"
         />
       );
