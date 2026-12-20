@@ -40,12 +40,14 @@ Platformun çalışma mantığı şu şekildedir:
 ### Kullanılacak Teknolojiler ve Sabitlenmiş Sürümler
 
 Ayrıntılı sürüm tablosu [ROADMAP.md](./ROADMAP.md) içinde yer almaktadır:
-- **Next.js `15.1.x` (App Router) & React `19.0.x`:** SSR/ISR, Server Components ve API/Server Actions altyapısı.
+- **Next.js `15.5.x` (App Router) & React `19.0.x`:** SSR/ISR, Server Components, Instrumentation ve API/Server Actions altyapısı.
 - **TypeScript `5.7.x` (`strict: true`):** Uçtan uca tip güvenli geliştirme.
-- **Tailwind CSS `4.0.x` & shadcn/ui + Lucide React `0.469.x`:** Erişilebilir ve modern kullanıcı arayüzü.
-- **Supabase (PostgreSQL `16` + PostGIS `3.4` + `pgvector`) & Prisma `6.2.x`:** Konum bazlı sorgular, vektör arama, kimlik doğrulama ve gerçek zamanlı mesajlaşma.
-- **Google Gemini API (`@google/genai` `0.3.x`):** Fotoğraftan eşya tanıma, kategori önerme ve semantik ihtiyaç eşleştirme.
-- **Zod `3.24.x` & Upstash Ratelimit `2.0.x`:** Sunucu taraflı doğrulama ve API güvenliği.
+- **Tailwind CSS `4.0.x` & shadcn/ui (Radix UI) + Lucide React `0.469.x`:** Erişilebilir (WCAG 2.1 AA) ve modern kullanıcı arayüzü.
+- **Supabase (PostgreSQL `16` + PostGIS `3.4` + `pgvector`) & Prisma `6.2.x`:** Konum bazlı sorgular, vektör arama, kimlik doğrulama, RLS ve gerçek zamanlı mesajlaşma.
+- **Google Gemini API (`@google/genai` `0.3.x`):** Fotoğraftan eşya tanıma, kategori önerme, semantik ihtiyaç eşleştirme ve içerik moderasyonu.
+- **Zod `3.24.x` & Upstash Ratelimit `2.0.x`:** Sunucu taraflı doğrulama ve 5 kademeli API hız sınırlaması.
+- **İzleme & Dağıtım:** Vercel (`fra1`), Sentry Envelope PII-maskeli hata izleme, Vercel Analytics & Speed Insights.
+- **Test & Kalite:** Vitest `3.2.x` (v8 coverage), Playwright `1.66.x` E2E, ESLint `9.x`, Prettier `3.4.x`.
 
 ### Sistem Mimarisi
 
@@ -144,9 +146,35 @@ npm run dev
 - `src/lib/borrow/handover-code.ts` — Teslim alma ve iade etme anında karşılıklı onay için tek kullanımlık 6 haneli kod üretimi, tuzlu HMAC-SHA256 özetleme ve `timingSafeEqual` doğrulama
 - `/talepler` & `src/app/actions/borrow-actions.ts` — Zod + rate limit korumalı Server Action'lar, React 19 `useOptimistic` anlık arayüz güncellemesi, hedefli `revalidatePath` ve 4 aşamalı görsel adım çubuğu (timeline)
 
+## Gerçek Zamanlı Mesajlaşma ve Bildirimler (Faz 8)
+- `/mesajlar` & `/mesajlar/[requestId]` — Supabase Realtime tabanlı paylaşım sohbet odaları, okundu işaretleme ve XSS/BiDi sanitizasyonu
+- `src/components/notifications/notification-center-drawer.tsx` — Uygulama içi bildirim merkezi, e-posta bildirimleri (Resend) ve `/api/notifications/return-reminders` günlük iade hatırlatma cron'u
+
+## Akıllı Eşleştirme, İhtiyaç İlanları ve Etki Sayacı (Faz 9)
+- `/ihtiyaclar` & `/api/needs` — "İhtiyacım Var" topluluk panosu ve `pgvector` + coğrafi mesafe bazlı otomatik eşleştirme
+- `/api/recommendations` & `src/components/home/` — Kişiselleştirilmiş mahalle önerileri ve tahmini CO₂ / bütçe tasarrufu etki sayacı
+
+## Değerlendirme, Moderasyon ve Güvenlik Denetimi (Faz 10)
+- `src/components/reviews/` & `src/lib/reviews/` — İade sonrası çift taraflı 1–5 yıldız değerlendirme ve veritabanı tetikleyicisiyle atomik güven puanı güncelleme
+- `/moderasyon` & `src/lib/ai/gemini-moderation-service.ts` — Gemini AI içerik moderasyonu, şikayet/raporlama akışı ve [OWASP Top 10 Denetim Raporu](./SECURITY_AUDIT.md)
+
+## Performans, SEO, PWA ve Uçtan Uca Testler (Faz 11)
+- `@next/bundle-analyzer` (`npm run analyze`) — First Load JS shared `103 kB`, `optimizePackageImports` ve Core Web Vitals doğrulaması
+- Dinamik `generateMetadata`, OpenGraph görselleri (`src/app/opengraph-image.tsx`), `sitemap.xml`, `robots.txt` ve PWA (`manifest.ts`, `public/sw.js`, `/cevrimdisi`)
+- Vitest `3.2.x` (%94+ satır kapsaması) ve Playwright `1.66.x` uçtan uca kullanıcı yolculuğu testleri
+
+## Canlıya Alma, İzleme ve Pilot Geri Bildirim (Faz 12 — `v1.0.0`)
+- `vercel.json` & `/api/health` — Frankfurt (`fra1`) üretim yapılandırması, günlük Cron Job ve gizli anahtar sızdırmayan sağlık kontrolü uç noktası
+- `src/instrumentation.ts` & `src/lib/monitoring/sentry.ts` — PII/KVKK maskeli Sentry Envelope sunucu & istemci hata izleme
+- `src/components/monitoring/telemetry-provider.tsx` — Çerezsiz, gizlilik dostu Vercel Analytics ve Speed Insights
+- `src/components/feedback/feedback-button.tsx` & `/api/feedback` — Her sayfadan erişilebilen pilot kullanıcı geri bildirim penceresi
+- Operasyon & Katkı Belgeleri: [Canlıya Alma, Yedekleme & Rollback Rehberi](./docs/DEPLOYMENT_AND_OPS.md), [Pilot Test & v1.1 Backlog](./docs/PILOT_TESTING_AND_V1_1_BACKLOG.md), [Katkı Rehberi](./CONTRIBUTING.md), [Değişiklik Günlüğü](./CHANGELOG.md)
+
 ## Kalite Kapısı Komutları
-- `npm test` — Vitest (`3.0.x`) birim, güvenlik, PostgreSQL 16 RLS ve `EXPLAIN ANALYZE` indeks testleri
+- `npm test` / `npm run test:coverage` — Vitest (`3.2.x`) birim, güvenlik, PostgreSQL 16 RLS ve kapsama testleri
+- `npm run test:e2e` — Playwright (`1.66.x`) uçtan uca tarayıcı testleri
 - `npm run lint` — ESLint (`9.x`) kontrolü
 - `npm run typecheck` — TypeScript (`strict: true`) tip kontrolü
 - `npm run build` — Production derleme testi
+- `npm run check:prod` — `v1.0.0` üretim hazırlık doğrulaması
 - `npm run format:check` — Prettier biçim kontrolü

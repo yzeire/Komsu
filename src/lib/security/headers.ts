@@ -5,8 +5,8 @@ export interface SecurityHeader {
 
 export function buildContentSecurityPolicy(isDev = false): string {
   const scriptSrc = isDev
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self' 'unsafe-inline'";
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
+    : "script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com";
 
   const directives = [
     "default-src 'self'",
@@ -14,7 +14,7 @@ export function buildContentSecurityPolicy(isDev = false): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data: https://*.supabase.co https://lh3.googleusercontent.com https://*.tile.openstreetmap.org",
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://vitals.vercel-insights.com https://va.vercel-scripts.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self' https://*.supabase.co https://accounts.google.com",

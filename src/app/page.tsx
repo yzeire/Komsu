@@ -94,7 +94,7 @@ export default async function HomePage() {
               Yapay Zekâ Destekli Komşuluk Dayanışması
             </p>
             <span className="rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              Faz 9 • AI Akıllı Eşleştirme, İhtiyaç Panosu ve Etki Sayacı Hazır
+              v1.0.0 • Canlı Mahalle Dayanışma Ağı
             </span>
           </div>
 

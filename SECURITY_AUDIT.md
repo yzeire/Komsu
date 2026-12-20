@@ -30,4 +30,14 @@
   - `package.json` `overrides` ile `postcss@^8.5.35` ve `tinypool@^2.1.2` zorlanarak alt bağımlılıklardaki yüksek/kritik açıklar kapatıldı.
 - **Sonuç:** Kritik açık sayısı **0**'a düşürüldü.
 - **Kalan Bilinen Risk (Kabul & Azaltma):**
-  - `zod@3.24.x` (`GHSA-mrhx-c7xc-m3w5`, High): Çözüm major kırıcı yükseltme (`zod@4.x`) gerektirdiği için Faz 11 kapsamında `zod@3.24.x` korundu. Risk; tüm kullanıcı koleksiyon/metin şemalarında sıkı `.max()` üst sınırları (örn. etiket dizisi `max(10)`, açıklama `max(3000)`), gövde boyutu kontrolleri ve API rate-limiting (`429`) ile azaltılmıştır. `zod@4` geçişi ayrı bir teknik borç olarak Faz 12 sonrası planlanmıştır.
+  - `zod@3.24.x` (`GHSA-mrhx-c7xc-m3w5`, High): Çözüm major kırıcı yükseltme (`zod@4.x`) gerektirdiği için Faz 11 kapsamında `zod@3.24.x` korundu. Risk; tüm kullanıcı koleksiyon/metin şemalarında sıkı `.max()` üst sınırları (örn. etiket dizisi `max(10)`, açıklama `max(3000)`), gövde boyutu kontrolleri ve API rate-limiting (`429`) ile azaltılmıştır. `zod@4` geçişi ayrı bir teknik borç olarak `v1.1` backlog'una (`KOMSU-101`) alınmıştır.
+
+## Faz 12 Canlı Ortam (Production) Güvenlik Doğrulaması (`v1.0.0`)
+- **Tarih:** 2026-12-20
+- **Gizli Anahtar İzolasyonu:** `validateProductionEnv()` sunucu sırlarının (`SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `DIRECT_URL`, `GEMINI_API_KEY`, `UPSTASH_REDIS_REST_TOKEN`, `RETURN_REMINDER_CRON_SECRET`) `NEXT_PUBLIC_` önekiyle sızmasını engeller ve production URL'inin `https://` olmasını zorunlu kılar.
+- **Telemetri & Geri Bildirimde KVKK / PII Koruması:**
+  - `src/lib/monitoring/sentry.ts` (`scrubSensitiveData`) hata raporları gönderilmeden önce e-posta, telefon numarası, Bearer token, şifre, teslim kodu ve ham koordinat alanlarını otomatik maskeler.
+  - `src/components/monitoring/telemetry-provider.tsx` (`/moderasyon` ve `/profil/kvkk` rotalarını hariç tutar; URL sorgu parametrelerindeki hassas anahtarları maskeler).
+  - `/api/health` uç noktası yalnızca boolean hazır-olma bayrakları döner; hiçbir bağlantı dizesi veya anahtar sızdırmaz (`Cache-Control: no-store`).
+  - `/api/feedback` uç noktası `mutation` rate limiting + `Zod` doğrulaması + XSS/BiDi/PII temizliği uygular.
+- **CSP & HSTS:** `Content-Security-Policy` yalnızca tanımlı Sentry ingest (`*.ingest.sentry.io`, `*.ingest.de.sentry.io`) ve Vercel Analytics/Speed Insights (`vitals.vercel-insights.com`, `va.vercel-scripts.com`) alanlarına izin verir; `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` ve `X-Frame-Options: DENY` korunur.
