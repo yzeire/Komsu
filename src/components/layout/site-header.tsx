@@ -5,15 +5,19 @@ import {
   HandHeart,
   Layers,
   LogOut,
+  MessageCircle,
   PlusCircle,
   ShieldCheck,
   UserCircle2,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth-actions";
 import { MobileMenuSheet } from "@/components/layout/mobile-menu-sheet";
+import { NotificationCenterDrawer } from "@/components/notifications/notification-center-drawer";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SafeUserText } from "@/components/ui/safe-text";
 import { getCurrentSessionUser } from "@/lib/auth/session";
+import { getTotalUnreadMessagesCount } from "@/lib/messaging/messaging-service";
+import { listNotificationsForUser } from "@/lib/notifications/notification-service";
 
 export async function SiteHeader() {
   const sessionUser = await getCurrentSessionUser();
@@ -22,6 +26,13 @@ export async function SiteHeader() {
       ? "/profil"
       : "/onboarding"
     : "/giris";
+
+  const [notificationFeed, unreadMessagesCount] = sessionUser
+    ? await Promise.all([
+        listNotificationsForUser(sessionUser.id, { limit: 20 }),
+        getTotalUnreadMessagesCount(sessionUser.id),
+      ])
+    : [null, 0];
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/90 backdrop-blur-md">
@@ -61,16 +72,34 @@ export async function SiteHeader() {
             </Link>
 
             {sessionUser ? (
-              <Link
-                href="/talepler"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
-              >
-                <CalendarCheck2
-                  className="h-4 w-4 text-primary"
-                  aria-hidden="true"
-                />
-                <span>Taleplerim</span>
-              </Link>
+              <>
+                <Link
+                  href="/talepler"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+                >
+                  <CalendarCheck2
+                    className="h-4 w-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>Taleplerim</span>
+                </Link>
+
+                <Link
+                  href="/mesajlar"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary"
+                >
+                  <MessageCircle
+                    className="h-4 w-4 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span>Mesajlar</span>
+                  {unreadMessagesCount > 0 ? (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                      {unreadMessagesCount > 9 ? "9+" : unreadMessagesCount}
+                    </span>
+                  ) : null}
+                </Link>
+              </>
             ) : null}
 
             <Link
@@ -99,6 +128,12 @@ export async function SiteHeader() {
 
           {sessionUser ? (
             <div className="flex items-center gap-2">
+              <NotificationCenterDrawer
+                userId={sessionUser.id}
+                initialNotifications={notificationFeed?.notifications ?? []}
+                initialUnreadCount={notificationFeed?.unreadCount ?? 0}
+              />
+
               <Link
                 href="/ilan/ekle"
                 className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground shadow-xs transition-colors duration-150 hover:bg-primary-hover sm:inline-flex"

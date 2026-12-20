@@ -12,6 +12,7 @@ import type {
   ItemConditionValue,
   ItemSharingTypeValue,
   ItemStatusValue,
+  NotificationTypeValue,
   VerificationLevelValue,
 } from "@/lib/validations/enums";
 
@@ -125,10 +126,36 @@ export interface LocalBorrowRequestRecord {
   updatedAt: Date;
 }
 
+export interface LocalMessageRecord {
+  id: string;
+  borrowRequestId: string;
+  senderId: string;
+  content: string;
+  isSystemMessage: boolean;
+  readAt: Date | null;
+  createdAt: Date;
+}
+
+export interface LocalNotificationRecord {
+  id: string;
+  userId: string;
+  type: NotificationTypeValue;
+  title: string;
+  body: string;
+  href: string | null;
+  borrowRequestId: string | null;
+  isRead: boolean;
+  readAt: Date | null;
+  emailSentAt: Date | null;
+  createdAt: Date;
+}
+
 interface LocalDevState {
   users: Map<string, LocalUserRecord>;
   items: Map<string, LocalSharedItemSummary>;
   borrowRequests: Map<string, LocalBorrowRequestRecord>;
+  messages: Map<string, LocalMessageRecord>;
+  notifications: Map<string, LocalNotificationRecord>;
   borrowHistoryByUser: Map<string, LocalBorrowHistoryEntry[]>;
   reviewsByTargetUser: Map<string, LocalReviewSummary[]>;
 }
@@ -146,6 +173,8 @@ function createInitialSeedState(): LocalDevState {
   const users = new Map<string, LocalUserRecord>();
   const items = new Map<string, LocalSharedItemSummary>();
   const borrowRequests = new Map<string, LocalBorrowRequestRecord>();
+  const messages = new Map<string, LocalMessageRecord>();
+  const notifications = new Map<string, LocalNotificationRecord>();
   const borrowHistoryByUser = new Map<string, LocalBorrowHistoryEntry[]>();
   const reviewsByTargetUser = new Map<string, LocalReviewSummary[]>();
 
@@ -592,10 +621,63 @@ function createInitialSeedState(): LocalDevState {
     updatedAt: new Date(nowSeed.getTime() - 18 * 60 * 60 * 1000),
   });
 
+  // Örnek Faz 8 sohbet mesajları ve uygulama içi bildirimler
+  messages.set("ffffffff-1111-4111-8111-111111111111", {
+    id: "ffffffff-1111-4111-8111-111111111111",
+    borrowRequestId: "eeeeeeee-2222-4222-8222-222222222222",
+    senderId: ayse.id,
+    content:
+      "Merhaba Burak komşum! Kamp çadırını Cuma akşamı 18:00 gibi teslim alabilir miyim?",
+    isSystemMessage: false,
+    readAt: new Date(nowSeed.getTime() - 17 * 60 * 60 * 1000),
+    createdAt: new Date(nowSeed.getTime() - 18 * 60 * 60 * 1000),
+  });
+
+  messages.set("ffffffff-2222-4222-8222-222222222222", {
+    id: "ffffffff-2222-4222-8222-222222222222",
+    borrowRequestId: "eeeeeeee-2222-4222-8222-222222222222",
+    senderId: burak.id,
+    content:
+      "Tabii Ayşe komşum, 18:00 benim için harika. Moda sahil girişinde buluşabiliriz.",
+    isSystemMessage: false,
+    readAt: null,
+    createdAt: new Date(nowSeed.getTime() - 16 * 60 * 60 * 1000),
+  });
+
+  notifications.set("99999999-1111-4111-8111-111111111111", {
+    id: "99999999-1111-4111-8111-111111111111",
+    userId: ayse.id,
+    type: "BORROW_REQUEST_CREATED",
+    title: "Yeni ödünç talebi geldi",
+    body: "Burak D., Bosch 18V Darbeli Akülü Matkap Seti için ödünç talebi gönderdi.",
+    href: "/talepler",
+    borrowRequestId: "eeeeeeee-1111-4111-8111-111111111111",
+    isRead: false,
+    readAt: null,
+    emailSentAt: new Date(nowSeed.getTime() - 2 * 60 * 60 * 1000),
+    createdAt: new Date(nowSeed.getTime() - 2 * 60 * 60 * 1000),
+  });
+
+  notifications.set("99999999-2222-4222-8222-222222222222", {
+    id: "99999999-2222-4222-8222-222222222222",
+    userId: ayse.id,
+    type: "NEW_MESSAGE",
+    title: "Burak D. size mesaj gönderdi",
+    body: "Tabii Ayşe komşum, 18:00 benim için harika. Moda sahil girişinde buluşabiliriz.",
+    href: "/mesajlar/eeeeeeee-2222-4222-8222-222222222222",
+    borrowRequestId: "eeeeeeee-2222-4222-8222-222222222222",
+    isRead: false,
+    readAt: null,
+    emailSentAt: null,
+    createdAt: new Date(nowSeed.getTime() - 16 * 60 * 60 * 1000),
+  });
+
   return {
     users,
     items,
     borrowRequests,
+    messages,
+    notifications,
     borrowHistoryByUser,
     reviewsByTargetUser,
   };
